@@ -107,7 +107,8 @@
                     </div>
                     <div class="campo">
                         <h:outputLabel for="motivo" styleClass="form-label" value="Motivo"/>
-                        <h:inputText id="motivo" value="#{kardex.motivo}" p:autocomplete="off" p:maxlength="255" styleClass="form-control"/>
+                        <h:inputText id="motivo" value="#{kardex.motivo}" p:autocomplete="off" p:maxlength="255" styleClass="form-control"
+                                     p:placeholder="Ej.: compra a proveedor"/>
                     </div>
                     <div class="hoja-pie">
                         <h:commandButton value="Registrar" action="#{kardex.registrar}" styleClass="btn-principal"/>
