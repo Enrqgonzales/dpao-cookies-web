@@ -300,6 +300,12 @@ class InventarioFacadeTest {
     }
 
     @Test
+    void stockInsuficienteMuestraAmbasCifrasConDosDecimales() {
+        assertEquals("Stock insuficiente: disponible 18.00, solicitado 100.00.",
+                new StockInsuficienteException(new BigDecimal("18.00"), new BigDecimal("100")).getMessage());
+    }
+
+    @Test
     void fachadaConKardexRealPropagaElRollbackComoErrorTecnico() {
         JdbcFalso jdbc = new JdbcFalso().conStock("5.00").fallandoEn("INSERT");
         InventarioFacade conJdbc = new InventarioFacade(insumos, productos, new CategoriaFalsa(),
