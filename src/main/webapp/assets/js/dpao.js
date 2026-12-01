@@ -3,6 +3,7 @@
      (celular < 768 px, tablet < 992 px, computadora); 0 = sin páginas.
    - .orientacion[data-orientacion]: primera visita, se muestra una sola vez por pantalla.
    - Hoja abierta: foco en el primer campo con error (o el primero) y Escape para cerrar.
+   - Hoja y orientación son ventanas modales: Tab y Shift+Tab dan la vuelta dentro de ellas.
    - Aviso flotante: se retira solo a los 8 segundos. */
 (function () {
   'use strict';
@@ -12,6 +13,20 @@
 
   function guardar(clave, valor) { try { localStorage.setItem(clave, valor); } catch (e) { /* sin almacenamiento */ } }
   function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+
+  /** Mantiene el foco del teclado dentro de una ventana modal mientras esté abierta. */
+  function atraparFoco(ventana) {
+    ventana.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      const enfocables = Array.from(ventana.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'))
+        .filter(function (el) { return el.offsetParent !== null; });
+      if (enfocables.length === 0) return;
+      const primero = enfocables[0], ultimo = enfocables[enfocables.length - 1];
+      if (e.shiftKey && document.activeElement === primero) { ultimo.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { primero.focus(); e.preventDefault(); }
+    });
+  }
 
   // ---------------------------------------------------------------- Páginas
   document.querySelectorAll('[data-paginar]').forEach(function (contenedor) {
@@ -106,9 +121,14 @@
       if (contador) contador.textContent = 'Paso ' + (actual + 1) + ' de ' + pasos.length;
       boton.textContent = actual === pasos.length - 1 ? 'Entendido' : 'Siguiente';
     }
-    function cerrar() { guardar(clave, '1'); velo.hidden = true; }
+    function cerrar() {
+      guardar(clave, '1');
+      velo.hidden = true;
+      enfocarHoja();   // si había una hoja abierta debajo, el foco pasa a ella
+    }
     boton.addEventListener('click', function () { if (actual < pasos.length - 1) { actual++; mostrar(); } else { cerrar(); } });
     velo.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+    atraparFoco(velo);
     mostrar();
     velo.hidden = false;
     boton.focus();
@@ -116,9 +136,15 @@
 
   // ---------------------------------------------------------------- Hoja
   const hoja = document.querySelector('.velo-hoja');
-  if (hoja && !hoja.hidden) {
+  function enfocarHoja() {
+    if (!hoja || hoja.hidden) return;
     const campo = hoja.querySelector('[aria-invalid="true"]') || hoja.querySelector('input:not([type="hidden"]):not([type="submit"]), select');
     if (campo) campo.focus();
+  }
+  if (hoja && !hoja.hidden) {
+    // Con la orientación de primera visita encima, el foco espera a que se cierre.
+    if (!document.querySelector('.orientacion:not([hidden])')) enfocarHoja();
+    atraparFoco(hoja);
     hoja.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       const cerrar = hoja.querySelector('.hoja-cerrar');
