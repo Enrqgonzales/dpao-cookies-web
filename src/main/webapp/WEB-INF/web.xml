@@ -63,16 +63,16 @@
     <!-- Un error inesperado no muestra trazas ni nombres de clases: página genérica. -->
     <error-page>
         <error-code>500</error-code>
-        <location>/error.html</location>
+        <location>/error.jsp</location>
     </error-page>
     <!-- Página inexistente o envío rechazado (CSRF): la misma página propia, sin la versión de Tomcat. -->
     <error-page>
         <error-code>404</error-code>
-        <location>/error.html</location>
+        <location>/error.jsp</location>
     </error-page>
     <error-page>
         <error-code>403</error-code>
-        <location>/error.html</location>
+        <location>/error.jsp</location>
     </error-page>
 
     <!-- Vista vencida (sesión expirada o servidor reiniciado): volver a ingresar. -->
