@@ -213,8 +213,11 @@ public class KardexBean extends BeanBase {
         return items;
     }
 
+    /** Opciones de «Movimiento»; la venta avisa que es solo para sabores (un insumo no se vende). */
     public List<SelectItem> getTipos() {
-        return TIPOS.entrySet().stream().map(e -> new SelectItem(e.getKey(), e.getValue())).toList();
+        return TIPOS.entrySet().stream()
+                .map(e -> new SelectItem(e.getKey(), "VENTA".equals(e.getKey()) ? "Venta (solo sabores)" : e.getValue()))
+                .toList();
     }
 
     public String etiqueta(String tipoMovimiento) {

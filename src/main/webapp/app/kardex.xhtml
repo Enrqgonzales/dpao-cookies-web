@@ -113,7 +113,7 @@
                         <h:inputText id="motivo" required="true" requiredMessage="Motivo: escríbelo (hasta 255 caracteres)." value="#{kardex.motivo}" p:autocomplete="off" p:maxlength="255"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"
-                                     p:placeholder="Ej.: compra a proveedor"/>
+                                     p:placeholder="Ej.: horneado del día"/>
                         <h:message for="motivo" styleClass="error-campo"/>
                     </div>
                     <div class="hoja-pie">
