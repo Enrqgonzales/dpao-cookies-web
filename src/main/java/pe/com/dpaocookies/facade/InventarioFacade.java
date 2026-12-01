@@ -269,13 +269,13 @@ public class InventarioFacade {
         }
         ClaseItem clase = ClaseItem.desde(solicitud.getClaseItem());
         TipoMovimiento tipo = TipoMovimiento.desde(solicitud.getTipoMovimiento());
-        int idItem = Validacion.identificador(solicitud.getIdItem(), "Seleccione un ítem válido.");
-        BigDecimal valor = decimal(solicitud.getCantidad(), tipo.isAbsoluto() ? "Stock contado" : "Cantidad");
-        if (!tipo.isAbsoluto() && valor.signum() == 0) {
         // Solo los sabores se venden: una «venta» de insumo descuadraría el stock sin sumar a lo vendido.
         if (clase == ClaseItem.INSUMO && tipo == TipoMovimiento.VENTA) {
             throw new NegocioException("Un insumo no se vende: usa «Salida» o «Merma».");
         }
+        int idItem = Validacion.identificador(solicitud.getIdItem(), "Seleccione un ítem válido.");
+        BigDecimal valor = decimal(solicitud.getCantidad(), tipo.isAbsoluto() ? "Stock contado" : "Cantidad");
+        if (!tipo.isAbsoluto() && valor.signum() == 0) {
             throw new NegocioException("La cantidad debe ser mayor que cero.");
         }
         String motivo = Validacion.texto(solicitud.getMotivo(), 255, "Motivo");

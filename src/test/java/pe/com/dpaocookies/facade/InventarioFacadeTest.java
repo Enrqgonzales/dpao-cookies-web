@@ -276,6 +276,14 @@ class InventarioFacadeTest {
     }
 
     @Test
+    void unInsumoNoSeVende() {
+        NegocioException error = assertThrows(NegocioException.class, () -> facade.registrarMovimiento(
+                new SolicitudMovimientoDTO("INSUMO", 1, "VENTA", BigDecimal.ONE, "Venta")));
+        assertEquals("Un insumo no se vende: usa «Salida» o «Merma».", error.getMessage());
+        assertNull(kardex.tipo, "la venta de un insumo no llega al DAO");
+    }
+
+    @Test
     void ajustarStockInsumoSeRegistraComoAjuste() {
         assertTrue(facade.ajustarStockInsumo(1, new BigDecimal("4.00")).isEmpty());
         assertEquals(ClaseItem.INSUMO, kardex.clase);
@@ -284,14 +292,6 @@ class InventarioFacadeTest {
     }
 
     @Test
-    @Test
-    void unInsumoNoSeVende() {
-        NegocioException error = assertThrows(NegocioException.class, () -> facade.registrarMovimiento(
-                new SolicitudMovimientoDTO("INSUMO", 1, "VENTA", BigDecimal.ONE, "Venta")));
-        assertEquals("Un insumo no se vende: usa «Salida» o «Merma».", error.getMessage());
-        assertNull(kardex.tipo, "la venta de un insumo no llega al DAO");
-    }
-
     void stockInsuficienteLlegaAlControladorComoErrorDeNegocio() {
         kardex.errorNegocio = new StockInsuficienteException(new BigDecimal("1.00"), new BigDecimal("3.00"));
         NegocioException error = assertThrows(NegocioException.class, () -> facade.registrarMovimiento(
