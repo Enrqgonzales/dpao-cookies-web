@@ -1,5 +1,6 @@
 package pe.com.dpaocookies.exception;
 
+import com.google.common.base.Joiner;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -14,7 +15,7 @@ public class DatosInvalidosException extends NegocioException {
 
     /** @param errores clave del campo → mensaje, en el orden del formulario (no vacío) */
     public DatosInvalidosException(Map<String, String> errores) {
-        super(String.join(" ", errores.values()));
+        super(Joiner.on(' ').join(errores.values()));
         this.errores = Collections.unmodifiableMap(new LinkedHashMap<>(errores));
     }
 
