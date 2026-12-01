@@ -60,7 +60,7 @@
                                 <span class="nombre">#{s.nombre}</span>
                                 <span class="precio dinero"><span class="soles">S/</span>#{formato.entero(s.precioVenta)}<span class="dec">#{formato.decimales(s.precioVenta)}</span></span>
                                 <h:outputText rendered="#{s.stockActual.signum() eq 0}" styleClass="vitrina estado-alerta" value="Agotado"/>
-                                <h:outputText rendered="#{s.stockActual.signum() ne 0}" styleClass="vitrina t-subtitulo" value="#{formato.unidades(s.stockActual)}"/>
+                                <h:outputText rendered="#{s.stockActual.signum() ne 0}" styleClass="vitrina t-subtitulo" value="#{formato.unidades(s.stockActual)} und."/>
                             </h:link>
                         </ui:repeat>
                     </div>

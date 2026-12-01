@@ -13,14 +13,14 @@ public final class Validacion {
 
     public static String texto(String valor, int limite, String campo) {
         if (valor == null || valor.isBlank() || valor.trim().length() > limite) {
-            throw new NegocioException(campo + ": obligatorio, máximo " + limite + " caracteres.");
+            throw new NegocioException(campo + ": escríbelo (hasta " + limite + " caracteres).");
         }
         return valor.trim();
     }
 
     public static BigDecimal decimal(BigDecimal valor) {
         if (valor == null || valor.signum() < 0 || valor.scale() > 2 || valor.compareTo(MAXIMO) > 0) {
-            throw new NegocioException("Valor requerido entre 0 y 99999999.99, con máximo dos decimales.");
+            throw new NegocioException("Escribe un número de 0 o más, con hasta dos decimales.");
         }
         return valor;
     }

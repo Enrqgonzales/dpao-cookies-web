@@ -115,12 +115,13 @@
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-4">
-                            <h:outputLabel for="costo" styleClass="form-label" value="Costo"/>
+                            <h:outputLabel for="costo" styleClass="form-label" value="Costo S/"/>
                             <h:inputText id="costo" value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-12">
+                            <p class="sub">Stock y mínimo en la unidad elegida; costo en soles por esa unidad.</p>
                             <h:message for="stock" styleClass="error-campo"/>
                             <h:message for="minimo" styleClass="error-campo"/>
                             <h:message for="costo" styleClass="error-campo"/>
@@ -142,6 +143,7 @@
                         <h2 id="h-ajuste">#{insumos.elegido.nombre}</h2>
                         <h:link outcome="insumos" styleClass="btn-icono hoja-cerrar" p:aria-label="Cerrar"><span class="ico ico-x" aria-hidden="true"></span></h:link>
                     </div>
+                    <p class="t-2">Ajuste por conteo: escribe lo que contaste y la diferencia queda en el Kardex.</p>
                     <p class="dato-actual"><span class="t-2">En sistema</span><span class="t-subtitulo">#{formato.monto(insumos.elegido.stockActual)} #{insumos.elegido.unidadMedida}</span></p>
                     <h:messages for="ajuste" styleClass="mensajes-hoja"/>
                     <div class="campo">

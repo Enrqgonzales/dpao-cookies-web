@@ -108,7 +108,7 @@ class InsumosBeanTest {
 
     @Test
     void errorDelAjusteVaASuPropiaHoja() {
-        fachada.falla = new NegocioException("Stock contado: valor entre 0 y 99999999.99, con máximo dos decimales.");
+        fachada.falla = new NegocioException("Stock contado: escribe un número de 0 o más, con hasta dos decimales.");
         bean.setHoja("ajuste");
         bean.setId(2);
         assertNull(bean.ajustar());

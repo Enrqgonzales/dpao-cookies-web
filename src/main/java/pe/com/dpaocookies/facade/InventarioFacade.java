@@ -295,7 +295,7 @@ public class InventarioFacade {
         try {
             return Validacion.decimal(valor);
         } catch (NegocioException exception) {
-            throw new NegocioException(campo + ": valor entre 0 y 99999999.99, con máximo dos decimales.");
+            throw new NegocioException(campo + ": escribe un número de 0 o más, con hasta dos decimales.");
         }
     }
 
