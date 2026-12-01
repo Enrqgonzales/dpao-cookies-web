@@ -102,26 +102,26 @@
                         </div>
                     </div>
                     <div class="campo row g-2">
-                        <div class="col-4">
-                            <h:outputLabel for="stock" styleClass="form-label" value="Stock"/>
+                        <div class="col-6">
+                            <h:outputLabel for="stock" styleClass="form-label" value="Stock actual"/>
                             <h:inputText id="stock" value="#{insumos.nuevo.stockActual}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
-                        <div class="col-4">
-                            <h:outputLabel for="minimo" styleClass="form-label" value="Mínimo"/>
+                        <div class="col-6">
+                            <h:outputLabel for="minimo" styleClass="form-label" value="Stock mínimo"/>
                             <h:inputText id="minimo" value="#{insumos.nuevo.stockMinimo}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
-                        <div class="col-4">
-                            <h:outputLabel for="costo" styleClass="form-label" value="Costo S/"/>
+                        <div class="col-12">
+                            <h:outputLabel for="costo" styleClass="form-label" value="Costo unitario (S/)"/>
                             <h:inputText id="costo" value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-12">
-                            <p class="sub">Stock y mínimo en la unidad elegida; costo en soles por esa unidad.</p>
+                            <p class="sub">Stock actual y mínimo en la unidad elegida; costo en soles por esa unidad.</p>
                             <h:message for="stock" styleClass="error-campo"/>
                             <h:message for="minimo" styleClass="error-campo"/>
                             <h:message for="costo" styleClass="error-campo"/>

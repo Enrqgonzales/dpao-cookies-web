@@ -129,7 +129,7 @@
                         </h:selectOneMenu>
                     </div>
                     <div class="campo">
-                        <h:outputLabel for="precio" styleClass="form-label" value="Precio (S/)"/>
+                        <h:outputLabel for="precio" styleClass="form-label" value="Precio de venta (S/)"/>
                         <h:inputText id="precio" value="#{productos.sabor.precioVenta}" p:inputmode="decimal"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
