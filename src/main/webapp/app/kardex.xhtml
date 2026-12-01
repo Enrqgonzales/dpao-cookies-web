@@ -103,7 +103,7 @@
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="cantidad" styleClass="error-campo"/>
-                        <p class="sub mt-2" id="formulario:cantidad-ayuda">En «Ajuste», escribe lo que contaste.</p>
+                        <p class="sub mt-2" id="formulario:cantidad-ayuda">Sin signo: Salida, Venta y Merma restan solas. En «Ajuste», escribe lo que contaste.</p>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="motivo" styleClass="form-label" value="Motivo"/>
@@ -123,7 +123,13 @@
                     <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
                     <div class="hoja-cabecera">
                         <h2 id="h-filtro">Filtrar movimientos</h2>
-                        <h:link outcome="kardex" includeViewParams="true" styleClass="btn-icono hoja-cerrar" p:aria-label="Cerrar"><span class="ico ico-x" aria-hidden="true"></span></h:link>
+                        <!-- Cierra sin perder el filtro vigente (no usa includeViewParams: arrastraría hoja=filtro y la volvería a abrir). -->
+                        <h:link outcome="kardex" styleClass="btn-icono hoja-cerrar" p:aria-label="Cerrar">
+                            <f:param name="tipo" value="#{kardex.tipo}" disable="#{empty kardex.tipo}"/>
+                            <f:param name="desde" value="#{kardex.desde}" disable="#{empty kardex.desde}"/>
+                            <f:param name="hasta" value="#{kardex.hasta}" disable="#{empty kardex.hasta}"/>
+                            <span class="ico ico-x" aria-hidden="true"></span>
+                        </h:link>
                     </div>
                     <h:messages for="filtro" styleClass="mensajes-hoja"/>
                     <div class="campo">
@@ -154,7 +160,7 @@
                         </div>
                     </div>
                     <div class="hoja-pie">
-                        <h:link outcome="kardex" styleClass="btn-secundario" value="Quitar"/>
+                        <h:link outcome="kardex" styleClass="btn-secundario" value="Quitar filtro"/>
                         <h:commandButton value="Aplicar filtro" action="#{kardex.filtrar}" styleClass="btn-principal"/>
                     </div>
                 </h:form>
