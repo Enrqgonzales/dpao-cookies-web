@@ -1,6 +1,7 @@
 package pe.com.dpaocookies.util;
 
 import java.math.BigDecimal;
+import org.apache.commons.lang3.StringUtils;
 import pe.com.dpaocookies.exception.NegocioException;
 
 /** Reglas de formato compartidas; coinciden con las columnas DECIMAL(10,2) y VARCHAR. */
@@ -13,7 +14,7 @@ public final class Validacion {
 
     /** Texto escrito (no vacío) y dentro del límite de la columna. */
     public static boolean esTexto(String valor, int limite) {
-        return valor != null && !valor.isBlank() && valor.trim().length() <= limite;
+        return StringUtils.isNotBlank(valor) && StringUtils.trim(valor).length() <= limite;
     }
 
     /** Número de 0 o más, con hasta dos decimales, que cabe en DECIMAL(10,2). */
