@@ -132,6 +132,18 @@ Para la demostración JSF con el catálogo real, crear una base nueva y cargar, 
 
 Abrir `http://localhost:8080/dpao-cookies-web/` (interfaz JSF) o `http://localhost:8080/dpao-cookies-web/acceso` (vistas JSP). El filtro establece UTF-8 antes de leer parámetros. JSP y fragmentos usan UTF-8; las tablas usan utf8mb4. Las vistas están bajo `WEB-INF/views`. Las operaciones POST usan token CSRF, sesión y redirección GET; los mensajes se consumen una vez. Los detalles SQL se registran en el servidor, no en la página.
 
+## Respaldos de la base de datos
+
+`scripts/respaldo.ps1` crea `respaldos/<base>-AAAAMMDD-HHMM.sql` con `mysqldump --single-transaction` (estructura, datos, rutinas y disparadores, sin detener la aplicación) y conserva los 7 más recientes. `scripts/restaurar.ps1` carga un respaldo y pide escribir el nombre de la base antes de reemplazar sus tablas. Ambos leen la clave de `DPAO_DB_PASSWORD`; la carpeta `respaldos/` no se sube a Git.
+
+```powershell
+$env:DPAO_DB_PASSWORD='<clave de la cuenta MySQL>'
+.\scripts\respaldo.ps1 -BaseDatos db_dpao_cookies
+.\scripts\restaurar.ps1 -Archivo .\respaldos\db_dpao_cookies-20261201-1800.sql -BaseDatos db_dpao_prueba
+```
+
+Para comprobar un respaldo sin tocar los datos actuales, restaurarlo en una base vacía y comparar el número de filas de cada tabla. Si `mysqldump` no está en `C:\Program Files\MySQL\MySQL Server 8.4\bin`, indicar su carpeta con `-MySqlBin`.
+
 ## Funciones demostrables
 
 | Ruta | Comportamiento |
