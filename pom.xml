@@ -86,6 +86,12 @@
             <artifactId>logback-classic</artifactId>
             <version>1.5.34</version>
         </dependency>
+        <!-- Jackson: convierte los DTO a JSON y al revés en la API REST (/api/insumos). -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.21.4</version>
+        </dependency>
         <!-- Apache Commons Lang: utilidades de texto usadas en las validaciones. -->
         <dependency>
             <groupId>org.apache.commons</groupId>

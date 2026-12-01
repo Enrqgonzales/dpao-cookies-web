@@ -132,6 +132,18 @@ Para la demostración JSF con el catálogo real, crear una base nueva y cargar, 
 
 Abrir `http://localhost:8080/dpao-cookies-web/` (interfaz JSF) o `http://localhost:8080/dpao-cookies-web/acceso` (vistas JSP). El filtro establece UTF-8 antes de leer parámetros. JSP y fragmentos usan UTF-8; las tablas usan utf8mb4. Las vistas están bajo `WEB-INF/views`. Las operaciones POST usan token CSRF, sesión y redirección GET; los mensajes se consumen una vez. Los detalles SQL se registran en el servidor, no en la página.
 
+## API REST de insumos
+
+`InsumoApiServlet` (`@WebServlet`) responde JSON con Jackson y usa el mismo MVC: modelo `InsumoDTO`, controlador el servlet y servicio `InventarioFacade` (las mismas validaciones que las pantallas).
+
+| Método y ruta | Cuerpo | Respuesta |
+|---|---|---|
+| `GET /api/insumos` | — | 200 con la lista de insumos |
+| `POST /api/insumos` | `{"codigo","nombre","unidadMedida","stockActual","stockMinimo","costoUnitario","idCategoria"}` | 201 con `idInsumo` |
+| `PUT /api/insumos/{id}` | `{"stockContado": 12.5}` | 200 con stock anterior y posterior (AJUSTE en el Kardex) |
+
+Sin sesión responde 401 y sin el token CSRF en la cabecera `X-CSRF-Token` responde 403 (lo revisa `SeguridadFilter`). Los datos inválidos dan 400 con el mensaje de cada campo en `errores`; una falla de la base de datos da 500.
+
 ## Respaldos de la base de datos
 
 `scripts/respaldo.ps1` crea `respaldos/<base>-AAAAMMDD-HHMM.sql` con `mysqldump --single-transaction` (estructura, datos, rutinas y disparadores, sin detener la aplicación) y conserva los 7 más recientes. `scripts/restaurar.ps1` carga un respaldo y pide escribir el nombre de la base antes de reemplazar sus tablas. Ambos leen la clave de `DPAO_DB_PASSWORD`; la carpeta `respaldos/` no se sube a Git.
