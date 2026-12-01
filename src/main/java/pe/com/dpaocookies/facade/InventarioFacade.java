@@ -326,7 +326,9 @@ public class InventarioFacade {
 
         MovimientoKardex movimiento = modificar("registrar movimiento de Kardex",
                 () -> kardexDAO.registrar(clase, idItem, tipo, valor, motivo));
-        LOGGER.info("Kardex: {} de {} {} por {}", tipo, clase, idItem, valor);
+        if (movimiento != null) {
+            LOGGER.info("Kardex: {} de {} {} por {}", tipo, clase, idItem, valor);
+        }
         return Optional.ofNullable(movimiento).map(MapeadorDTO::movimiento);
     }
 
