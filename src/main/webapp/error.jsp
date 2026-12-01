@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Algo sali&oacute; mal | D'PAO COOKIES</title>
   <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/vendor/bootstrap/bootstrap.min.css">
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/dpao.css?v=3">
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/dpao.css?v=4">
 </head>
 <body>
 <main class="acceso">

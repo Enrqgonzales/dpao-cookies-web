@@ -21,7 +21,7 @@
   --dp-texto-2: #6B4A3A;
   --dp-linea: rgba(51, 7, 4, .12);
   --dp-borde: rgba(51, 7, 4, .16);
-  --dp-campo: rgba(51, 7, 4, .32);
+  --dp-campo: rgba(51, 7, 4, .5);   /* borde de campos y botones: 3.5:1 sobre blanco y crema (mín. 3:1) */
   --dp-alerta: #993536;          /* rojo vino apagado */
   --dp-aviso: #834E26;           /* ámbar tostado */
   --dp-alerta-sobre-oscuro: #D18789;
