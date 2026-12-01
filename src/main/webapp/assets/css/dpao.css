@@ -119,7 +119,8 @@ h2, .t-subtitulo { font: 700 var(--t-subtitulo)/var(--l-subtitulo) var(--f-titul
 /* ---------- Cuerpo de la pantalla ---------- */
 .contenedor { width: min(1280px, 100%); margin-inline: auto; padding-inline: 16px; }
 @media (min-width: 992px) { .contenedor { padding-inline: 24px; } }
-.app-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 16px; padding-block: 16px calc(var(--alto-barra) + 16px + var(--alto-control) + 16px); min-height: 0; }
+/* No se encoge (flex-shrink 0): así el relleno de abajo siempre deja libre lo que tapan la barra y el botón fijo. */
+.app-cuerpo { flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px; padding-block: 16px calc(var(--alto-barra) + 16px + var(--alto-control) + 16px); min-height: 0; }
 @media (min-width: 768px) { .app-cuerpo { padding-block: 24px; } }
 .titulo-fila { display: flex; align-items: center; gap: 16px; min-height: var(--alto-control); flex: none; }
 .titulo-fila .derecha { margin-left: auto; display: flex; align-items: center; gap: 8px; }
