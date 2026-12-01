@@ -132,6 +132,34 @@ Para la demostración JSF con el catálogo real, crear una base nueva y cargar, 
 
 Abrir `http://localhost:8080/dpao-cookies-web/` (interfaz JSF) o `http://localhost:8080/dpao-cookies-web/acceso` (vistas JSP). El filtro establece UTF-8 antes de leer parámetros. JSP y fragmentos usan UTF-8; las tablas usan utf8mb4. Las vistas están bajo `WEB-INF/views`. Las operaciones POST usan token CSRF, sesión y redirección GET; los mensajes se consumen una vez. Los detalles SQL se registran en el servidor, no en la página.
 
+## Despliegue con Docker (Railway)
+
+El `Dockerfile` compila con Maven (corre las pruebas) y sirve el `.war` en Tomcat 9 con Java 17, en la raíz del sitio. Railway lo detecta solo; el puerto se toma de la variable `PORT`.
+
+1. Crear en Railway un servicio MySQL y cargar `sql/schema.sql`, `sql/catalogo-dpao.sql` y `sql/demo-insumos-dpao.sql`.
+2. Crear el servicio de la app desde este repositorio y definir sus variables: `DPAO_DB_URL` (`jdbc:mysql://<host>:<puerto>/<base>?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=America/Lima`), `DPAO_DB_USER`, `DPAO_DB_PASSWORD`, `DPAO_APP_USER` y `DPAO_APP_PASSWORD`.
+3. Generar el dominio público y abrir `/app/acceso.xhtml`.
+
+Prueba local con Docker:
+
+```powershell
+docker build -t dpao-cookies .
+docker run --rm -p 8080:8080 -e DPAO_DB_URL='jdbc:mysql://host.docker.internal:3306/dpao_demo?useSSL=false&allowPublicKeyRetrieval=true' -e DPAO_DB_USER=dpao -e DPAO_DB_PASSWORD='<clave>' -e DPAO_APP_USER=demo -e DPAO_APP_PASSWORD='<clave de acceso>' dpao-cookies
+```
+
+## Librerías y dónde se usan
+
+| Librería | Uso |
+|---|---|
+| Logback (SLF4J) | Registro de accesos, movimientos de Kardex y errores de BD (`src/main/resources/logback.xml`). |
+| Apache Commons Lang | `StringUtils` en `Validacion` y `Autenticacion`. |
+| Guava | `Preconditions` en `ExcelInsumos`; `Joiner` en `DatosInvalidosException`. |
+| Apache POI | `ExcelInsumos` arma el `.xlsx` que descarga `/insumos/excel`. |
+| JPA (EclipseLink) | `META-INF/persistence.xml` (unidad `dpaoPU`); `Categoria` es entidad y `CategoriaDAO` usa JPQL. |
+| Jackson | JSON de la API REST `/api/insumos`. |
+| jQuery (WebJar) | `assets/js/insumos-api.js`: alta (POST) y ajuste (PUT + GET) de insumos por Ajax. |
+| BootsFaces | Botón `b:button` «Excel» en `app/insumos.xhtml` (sin su Bootstrap 3: la app usa Bootstrap 5). |
+
 ## API REST de insumos
 
 `InsumoApiServlet` (`@WebServlet`) responde JSON con Jackson y usa el mismo MVC: modelo `InsumoDTO`, controlador el servlet y servicio `InventarioFacade` (las mismas validaciones que las pantallas).

@@ -1,0 +1,10 @@
+target/
+.runtime/
+.git/
+.env
+respaldos/
+artifacts/
+design/
+docs/
+node_modules/
+nb-configuration.xml
