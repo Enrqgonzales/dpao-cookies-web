@@ -52,7 +52,8 @@
         <section class="superficie resumen-oscuro d-md-none" aria-label="Resumen del día">
             <p class="t-etiqueta">Vendido hoy</p>
             <span class="t-cifra dinero d-block my-1"><span class="soles">S/</span>#{formato.entero(r.montoVendidoHoy)}<span class="dec">#{formato.decimales(r.montoVendidoHoy)}</span></span>
-            <p class="t-2">#{formato.unidades(r.unidadesVendidasHoy)} galletas · #{r.cantidadAlertas} por reponer</p>
+            <p class="t-2">#{formato.unidades(r.unidadesVendidasHoy)} galletas vendidas</p>
+            <p class="t-2"><span class="sin-salto">#{r.cantidadAlertas} insumos por reponer</span> · <span class="sin-salto">#{r.agotados.size()} sabores agotados</span></p>
         </section>
         <nav class="d-md-none" aria-label="Paneles del tablero">
             <div class="pestanas w-100">
@@ -86,7 +87,7 @@
             <section class="superficie #{tablero.pestanaAtencion ? '' : 'd-none d-md-block'}" aria-labelledby="t-atencion">
                 <div class="superficie-encabezado d-none d-md-flex">
                     <h2 id="t-atencion">Atención</h2>
-                    <h:link outcome="insumos" styleClass="derecha t-fuerte" value="Ver insumos"/>
+                    <span class="derecha"><h:link outcome="insumos" styleClass="t-fuerte" value="Ver insumos"/><h:link outcome="productos" styleClass="t-fuerte ms-3" value="Ver sabores"/></span>
                 </div>
                 <ui:fragment rendered="#{r.cantidadAtencion eq 0}">
                     <p class="estado-ok py-2">Todo en orden</p>
@@ -100,6 +101,11 @@
                     <ui:fragment rendered="#{tablero.atencionRestanteMovil gt 0}">
                         <li class="t-2 d-md-none">y #{tablero.atencionRestanteMovil} más</li>
                     </ui:fragment>
+                    <!-- En el celular el encabezado no se ve: estos enlaces llevan a la lista completa. -->
+                    <li class="d-md-none">
+                        <h:link outcome="insumos" styleClass="t-fuerte" value="Ver insumos"/>
+                        <h:link outcome="productos" styleClass="derecha t-fuerte" value="Ver sabores"/>
+                    </li>
                     <ui:fragment rendered="#{tablero.atencionRestante gt 0}">
                         <li class="t-2 d-none d-md-flex">y #{tablero.atencionRestante} más</li>
                     </ui:fragment>

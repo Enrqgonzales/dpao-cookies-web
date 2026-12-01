@@ -47,7 +47,7 @@ public class TableroBean extends BeanBase {
     public List<Atencion> getAtencion() {
         List<Atencion> filas = new ArrayList<>();
         getResumen().getAlertas().forEach(a -> filas.add(new Atencion(a.getNombre(),
-                Formato.monto(a.getStockActual()) + " de " + Formato.monto(a.getStockMinimo()) + " " + a.getUnidadMedida(), false)));
+                Formato.monto(a.getStockActual()) + " " + a.getUnidadMedida() + " · mín. " + Formato.monto(a.getStockMinimo()), false)));
         getResumen().getAgotados().forEach(p -> filas.add(new Atencion(p.getNombre(), "Agotado", true)));
         return filas.size() > FILAS_ATENCION ? filas.subList(0, FILAS_ATENCION) : filas;
     }

@@ -99,6 +99,8 @@ h2, .t-subtitulo { font: 700 var(--t-subtitulo)/var(--l-subtitulo) var(--f-titul
 
 /* La cápsula: local · estado que importa. */
 .capsula { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--r-pildora); border: 1px solid rgba(255, 244, 221, .32); color: var(--dp-crema-clara); white-space: nowrap; font-weight: 600; }
+a.capsula { text-decoration: none; }
+a.capsula:hover { background: rgba(255, 244, 221, .12); color: var(--dp-crema-clara); }
 .capsula .sep { opacity: .48; }
 .capsula .estado-alerta { color: var(--dp-alerta-sobre-oscuro); }
 .capsula .estado-ok { color: var(--dp-crema-clara); }

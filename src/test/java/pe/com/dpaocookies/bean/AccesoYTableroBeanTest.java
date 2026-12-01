@@ -107,7 +107,7 @@ class AccesoYTableroBeanTest {
         List<TableroBean.Atencion> filas = bean.getAtencion();
         assertEquals(TableroBean.FILAS_ATENCION, filas.size());
         assertEquals("Queso crema", filas.get(0).getNombre());
-        assertEquals("0.80 de 1.50 kg", filas.get(0).getDetalle());
+        assertEquals("0.80 kg · mín. 1.50", filas.get(0).getDetalle());
         assertFalse(filas.get(0).isAgotado());
         assertTrue(filas.get(1).isAgotado());
         assertEquals(3, bean.getAtencionRestante());

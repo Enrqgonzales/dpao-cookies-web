@@ -32,13 +32,14 @@
                         <li><h:link outcome="kardex" p:title="Kardex" p:aria-current="#{seccion eq 'kardex' ? 'page' : null}"><span class="ico ico-arrow-left-right" aria-hidden="true"></span><span class="etq">Kardex</span></h:link></li>
                     </ul>
                 </nav>
-                <!-- La cápsula: local · lo que pide atención hoy. -->
-                <span class="capsula">
+                <!-- La cápsula: local · lo que pide atención hoy. Lleva a la lista de atención del tablero. -->
+                <h:link outcome="tablero" styleClass="capsula" p:title="Ver lo que necesita atención">
+                    <f:param name="pestana" value="atencion"/>
                     <span class="local">#{sesion.local}</span><span class="sep">·</span>
                     <h:outputText styleClass="estado-alerta" rendered="#{tablero.resumen.cantidadAtencion gt 0}"
                                   value="#{tablero.resumen.cantidadAtencion} por atender"/>
                     <h:outputText styleClass="estado-ok" rendered="#{tablero.resumen.cantidadAtencion eq 0}" value="Todo en orden"/>
-                </span>
+                </h:link>
                 <h:form id="salir" styleClass="salir">
                     <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
                     <span class="ico ico-log-out" aria-hidden="true"></span>
