@@ -48,7 +48,7 @@ public class KardexServlet extends BaseServlet {
                     item[0],
                     parsearId(item[1]),
                     texto(request, "tipo"),
-                    decimal(request, "cantidad", "La cantidad no es válida."),
+                    decimal(request, "cantidad"),
                     texto(request, "motivo"));
             Optional<MovimientoDTO> movimiento = facade.registrarMovimiento(solicitud);
             exito(request, movimiento

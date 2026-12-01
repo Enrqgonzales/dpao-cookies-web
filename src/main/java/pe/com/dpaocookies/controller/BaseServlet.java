@@ -67,11 +67,15 @@ public abstract class BaseServlet extends HttpServlet {
         return valor == null ? "" : valor.trim();
     }
 
-    protected BigDecimal decimal(HttpServletRequest request, String parametro, String mensaje) {
+    /**
+     * Número escrito en el formulario, o {@code null} si está vacío o no es un número:
+     * así la fachada revisa todos los campos y muestra todos los errores juntos.
+     */
+    protected BigDecimal decimal(HttpServletRequest request, String parametro) {
         try {
             return new BigDecimal(texto(request, parametro));
         } catch (NumberFormatException exception) {
-            throw new NegocioException(mensaje);
+            return null;
         }
     }
 

@@ -41,7 +41,7 @@ public class InsumoServlet extends BaseServlet {
             } else if ("actualizarStock".equals(accion)) {
                 Optional<MovimientoDTO> ajuste = facade.ajustarStockInsumo(
                         entero(request, "idInsumo", "El insumo no es válido."),
-                        decimal(request, "nuevoStock", "El nuevo stock no es válido."));
+                        decimal(request, "nuevoStock"));
                 exito(request, ajuste
                         .map(m -> "Stock actualizado de " + m.getStockAnterior().toPlainString()
                                 + " a " + m.getStockPosterior().toPlainString() + "; ajuste registrado en Kardex.")
@@ -60,9 +60,9 @@ public class InsumoServlet extends BaseServlet {
         insumo.setCodigo(texto(request, "codigo"));
         insumo.setNombre(texto(request, "nombre"));
         insumo.setUnidadMedida(texto(request, "unidadMedida"));
-        insumo.setStockActual(decimal(request, "stockActual", "El stock actual no es válido."));
-        insumo.setStockMinimo(decimal(request, "stockMinimo", "El stock mínimo no es válido."));
-        insumo.setCostoUnitario(decimal(request, "costoUnitario", "El costo unitario no es válido."));
+        insumo.setStockActual(decimal(request, "stockActual"));
+        insumo.setStockMinimo(decimal(request, "stockMinimo"));
+        insumo.setCostoUnitario(decimal(request, "costoUnitario"));
         insumo.setIdCategoria(entero(request, "idCategoria", "La categoría no es válida."));
         return insumo;
     }

@@ -35,7 +35,7 @@ public class ProductoServlet extends BaseServlet {
             producto.setIdProducto(entero(request, "id", "El producto no es válido."));
             producto.setCodigo(texto(request, "codigo"));
             producto.setNombre(texto(request, "nombre"));
-            producto.setPrecioVenta(decimal(request, "precio", "El precio no es válido."));
+            producto.setPrecioVenta(decimal(request, "precio"));
             producto.setIdCategoria(entero(request, "categoria", "La categoría no es válida."));
             boolean nuevo = producto.getIdProducto() == 0;
             facade.guardarProducto(producto);
