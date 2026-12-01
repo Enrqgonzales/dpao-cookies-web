@@ -11,24 +11,28 @@ public final class Validacion {
     private Validacion() {
     }
 
+    /** Texto escrito (no vacío) y dentro del límite de la columna. */
+    public static boolean esTexto(String valor, int limite) {
+        return valor != null && !valor.isBlank() && valor.trim().length() <= limite;
+    }
+
+    /** Número de 0 o más, con hasta dos decimales, que cabe en DECIMAL(10,2). */
+    public static boolean esDecimal(BigDecimal valor) {
+        return valor != null && valor.signum() >= 0 && valor.scale() <= 2 && valor.compareTo(MAXIMO) <= 0;
+    }
+
     public static String texto(String valor, int limite, String campo) {
-        if (valor == null || valor.isBlank() || valor.trim().length() > limite) {
+        if (!esTexto(valor, limite)) {
             throw new NegocioException(campo + ": escríbelo (hasta " + limite + " caracteres).");
         }
         return valor.trim();
     }
 
     public static BigDecimal decimal(BigDecimal valor) {
-        if (valor == null || valor.signum() < 0 || valor.scale() > 2 || valor.compareTo(MAXIMO) > 0) {
+        if (!esDecimal(valor)) {
             throw new NegocioException("Escribe un número de 0 o más, con hasta dos decimales.");
         }
         return valor;
     }
 
-    public static int identificador(int valor, String mensaje) {
-        if (valor <= 0) {
-            throw new NegocioException(mensaje);
-        }
-        return valor;
-    }
 }
