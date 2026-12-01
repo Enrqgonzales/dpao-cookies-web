@@ -122,7 +122,8 @@ h2, .t-subtitulo { font: 700 var(--t-subtitulo)/var(--l-subtitulo) var(--f-titul
 /* No se encoge (flex-shrink 0): así el relleno de abajo siempre deja libre lo que tapan la barra y el botón fijo. */
 .app-cuerpo { flex: 1 0 auto; display: flex; flex-direction: column; gap: 16px; padding-block: 16px calc(var(--alto-barra) + 16px + var(--alto-control) + 16px); min-height: 0; }
 @media (min-width: 768px) { .app-cuerpo { padding-block: 24px; } }
-.titulo-fila { display: flex; align-items: center; gap: 16px; min-height: var(--alto-control); flex: none; }
+.titulo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: var(--alto-control); flex: none; }
+.titulo-fila h1 { overflow-wrap: normal; }   /* el título nunca se parte a media palabra */
 .titulo-fila .derecha { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 /* ---------- Botones ---------- */
@@ -292,6 +293,8 @@ textarea.form-control { height: auto; }
 @media (max-width: 991.98px) { .sabores { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767.98px) { .sabores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .mosaicos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Celulares muy angostos: precio y vitrina no caben lado a lado; la vitrina baja a su propio renglón. */
+@media (max-width: 359.98px) { .sabor { grid-template-columns: minmax(0, 1fr); } .sabor .vitrina { text-align: left; } }
 /* ---------- Packs (pestaña) ---------- */
 .packs { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pack { display: flex; flex-direction: column; gap: 12px; }
