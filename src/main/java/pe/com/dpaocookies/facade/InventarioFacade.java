@@ -11,8 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import pe.com.dpaocookies.dao.CategoriaDAO;
 import pe.com.dpaocookies.dao.InsumoDAO;
@@ -38,6 +36,8 @@ import pe.com.dpaocookies.model.MovimientoKardex;
 import pe.com.dpaocookies.model.Producto;
 import pe.com.dpaocookies.model.TipoMovimiento;
 import pe.com.dpaocookies.util.Validacion;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Fachada del inventario: único punto de entrada de los controladores a la
@@ -46,7 +46,7 @@ import pe.com.dpaocookies.util.Validacion;
  */
 public class InventarioFacade {
 
-    private static final Logger LOGGER = Logger.getLogger(InventarioFacade.class.getName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(InventarioFacade.class);
     private static final int MOVIMIENTOS_TABLERO = 5;
     private static final int MAS_VENDIDOS = 7;
     private static final int TABLA_NO_EXISTE = 1146;
@@ -326,6 +326,7 @@ public class InventarioFacade {
 
         MovimientoKardex movimiento = modificar("registrar movimiento de Kardex",
                 () -> kardexDAO.registrar(clase, idItem, tipo, valor, motivo));
+        LOGGER.info("Kardex: {} de {} {} por {}", tipo, clase, idItem, valor);
         return Optional.ofNullable(movimiento).map(MapeadorDTO::movimiento);
     }
 
@@ -369,7 +370,7 @@ public class InventarioFacade {
                 case 3819:
                     throw new NegocioException("Los datos no cumplen las reglas del inventario.");
                 default:
-                    LOGGER.log(Level.SEVERE, "Error de persistencia al " + operacion, exception);
+                    LOGGER.error("Error de persistencia al {}", operacion, exception);
                     throw new ServicioException(mensajeFallo, exception);
             }
         }
