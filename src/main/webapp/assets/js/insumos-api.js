@@ -104,6 +104,8 @@ $(function () {
           $('[data-stock="' + idInsumo + '"]').text(monto(insumo.stockActual));
           $('[data-reponer="' + idInsumo + '"]').toggleClass('d-none', !insumo.bajoStock);
         });
+        // La cápsula de la cabecera («N por atender») también cambia con el ajuste.
+        $('.capsula').load($form.data('volver') + ' .capsula > *');
       });
       $form.closest('.velo-hoja').remove();
       history.replaceState(null, '', $form.data('volver'));
