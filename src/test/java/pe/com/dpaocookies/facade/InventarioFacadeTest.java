@@ -220,6 +220,15 @@ class InventarioFacadeTest {
         assertThrows(NegocioException.class, () -> facade.guardarProducto(productoDTO(404)));
     }
 
+    @Test
+    void unSaborConPrecioCeroNoSeGuarda() {
+        ProductoDTO gratis = productoDTO(0);
+        gratis.setPrecioVenta(new BigDecimal("0.00"));
+        NegocioException error = assertThrows(NegocioException.class, () -> facade.guardarProducto(gratis));
+        assertEquals("Precio de venta: debe ser mayor que 0.", error.getMessage());
+        assertNull(productos.registrado, "el precio cero no llega al DAO");
+    }
+
     // ----------------------------------------------------------------- Kardex
 
     @Test

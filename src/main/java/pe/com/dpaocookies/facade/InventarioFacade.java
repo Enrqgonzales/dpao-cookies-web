@@ -243,6 +243,9 @@ public class InventarioFacade {
                 decimal(datos.getPrecioVenta(), "Precio de venta"),
                 BigDecimal.ZERO,
                 Validacion.identificador(datos.getIdCategoria(), "Seleccione una categoría válida."));
+        if (producto.getPrecioVenta().signum() == 0) {
+            throw new NegocioException("Precio de venta: debe ser mayor que 0.");
+        }
         if (producto.getIdProducto() == 0) {
             return modificar("registrar producto", () -> productoDAO.registrar(producto));
         }
