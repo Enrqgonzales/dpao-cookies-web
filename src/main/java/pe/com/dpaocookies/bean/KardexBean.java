@@ -109,7 +109,7 @@ public class KardexBean extends BeanBase {
             vista().errorEn(ID_CANTIDAD, exception.getMessage());
             return null;
         } catch (AplicacionException exception) {
-            vista().errorEn(ID_HOJA, exception.getMessage());
+            mostrarError(ID_HOJA, exception);
             return null;
         }
         vista().exito(movimiento

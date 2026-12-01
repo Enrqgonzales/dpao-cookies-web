@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -28,6 +29,7 @@ import pe.com.dpaocookies.dto.ResumenTableroDTO;
 import pe.com.dpaocookies.dto.SolicitudMovimientoDTO;
 import pe.com.dpaocookies.dto.VentaSaborDTO;
 import pe.com.dpaocookies.model.PackPrecio;
+import pe.com.dpaocookies.exception.DatosInvalidosException;
 import pe.com.dpaocookies.exception.NegocioException;
 import pe.com.dpaocookies.exception.ServicioException;
 import pe.com.dpaocookies.model.Categoria;
@@ -215,14 +217,17 @@ public class InventarioFacade {
         if (datos == null) {
             throw new NegocioException("Los datos del insumo son obligatorios.");
         }
-        Insumo insumo = new Insumo(
-                Validacion.texto(datos.getCodigo(), 20, "Código"),
-                Validacion.texto(datos.getNombre(), 100, "Nombre"),
-                Validacion.texto(datos.getUnidadMedida(), 20, "Unidad de medida"),
-                decimal(datos.getStockActual(), "Stock actual"),
-                decimal(datos.getStockMinimo(), "Stock mínimo"),
-                decimal(datos.getCostoUnitario(), "Costo unitario"),
-                Validacion.identificador(datos.getIdCategoria(), "Seleccione una categoría válida."));
+        Revision revision = new Revision();
+        String codigo = revision.campo("codigo", () -> Validacion.texto(datos.getCodigo(), 20, "Código"));
+        String nombre = revision.campo("nombre", () -> Validacion.texto(datos.getNombre(), 100, "Nombre"));
+        String unidad = revision.campo("unidad", () -> Validacion.texto(datos.getUnidadMedida(), 20, "Unidad de medida"));
+        BigDecimal stock = revision.campo("stock", () -> decimal(datos.getStockActual(), "Stock actual"));
+        BigDecimal minimo = revision.campo("minimo", () -> decimal(datos.getStockMinimo(), "Stock mínimo"));
+        BigDecimal costo = revision.campo("costo", () -> decimal(datos.getCostoUnitario(), "Costo unitario"));
+        Integer idCategoria = revision.campo("categoria",
+                () -> Validacion.identificador(datos.getIdCategoria(), "Seleccione una categoría válida."));
+        revision.terminar();
+        Insumo insumo = new Insumo(codigo, nombre, unidad, stock, minimo, costo, idCategoria);
         return modificar("registrar insumo", () -> insumoDAO.registrar(insumo));
     }
 
@@ -236,16 +241,17 @@ public class InventarioFacade {
         if (datos == null || datos.getIdProducto() < 0) {
             throw new NegocioException("Los datos del producto no son válidos.");
         }
-        Producto producto = new Producto(
-                datos.getIdProducto(),
-                Validacion.texto(datos.getCodigo(), 20, "Código"),
-                Validacion.texto(datos.getNombre(), 100, "Nombre"),
-                decimal(datos.getPrecioVenta(), "Precio de venta"),
-                BigDecimal.ZERO,
-                Validacion.identificador(datos.getIdCategoria(), "Seleccione una categoría válida."));
-        if (producto.getPrecioVenta().signum() == 0) {
-            throw new NegocioException("Precio de venta: debe ser mayor que 0.");
+        Revision revision = new Revision();
+        String codigo = revision.campo("codigo", () -> Validacion.texto(datos.getCodigo(), 20, "Código"));
+        String nombre = revision.campo("nombre", () -> Validacion.texto(datos.getNombre(), 100, "Nombre"));
+        BigDecimal precio = revision.campo("precio", () -> decimal(datos.getPrecioVenta(), "Precio de venta"));
+        if (precio != null) {
+            revision.exigir(precio.signum() != 0, "precio", "Precio de venta: debe ser mayor que 0.");
         }
+        Integer idCategoria = revision.campo("categoria",
+                () -> Validacion.identificador(datos.getIdCategoria(), "Seleccione una categoría válida."));
+        revision.terminar();
+        Producto producto = new Producto(datos.getIdProducto(), codigo, nombre, precio, BigDecimal.ZERO, idCategoria);
         if (producto.getIdProducto() == 0) {
             return modificar("registrar producto", () -> productoDAO.registrar(producto));
         }
@@ -273,12 +279,17 @@ public class InventarioFacade {
         if (clase == ClaseItem.INSUMO && tipo == TipoMovimiento.VENTA) {
             throw new NegocioException("Un insumo no se vende: usa «Salida» o «Merma».");
         }
-        int idItem = Validacion.identificador(solicitud.getIdItem(), "Seleccione un ítem válido.");
-        BigDecimal valor = decimal(solicitud.getCantidad(), tipo.isAbsoluto() ? "Stock contado" : "Cantidad");
-        if (!tipo.isAbsoluto() && valor.signum() == 0) {
-            throw new NegocioException("La cantidad debe ser mayor que cero.");
+        Revision revision = new Revision();
+        Integer item = revision.campo("item",
+                () -> Validacion.identificador(solicitud.getIdItem(), "Seleccione un ítem válido."));
+        BigDecimal valor = revision.campo("cantidad",
+                () -> decimal(solicitud.getCantidad(), tipo.isAbsoluto() ? "Stock contado" : "Cantidad"));
+        if (valor != null) {
+            revision.exigir(tipo.isAbsoluto() || valor.signum() != 0, "cantidad", "La cantidad debe ser mayor que cero.");
         }
-        String motivo = Validacion.texto(solicitud.getMotivo(), 255, "Motivo");
+        String motivo = revision.campo("motivo", () -> Validacion.texto(solicitud.getMotivo(), 255, "Motivo"));
+        revision.terminar();
+        int idItem = item;
 
         MovimientoKardex movimiento = modificar("registrar movimiento de Kardex",
                 () -> kardexDAO.registrar(clase, idItem, tipo, valor, motivo));
@@ -303,6 +314,36 @@ public class InventarioFacade {
             return Validacion.decimal(valor);
         } catch (NegocioException exception) {
             throw new NegocioException(campo + ": escribe un número de 0 o más, con hasta dos decimales.");
+        }
+    }
+
+    /**
+     * Revisa los campos de un formulario sin detenerse en el primer error: al terminar lanza
+     * {@link DatosInvalidosException} con todos los mensajes, cada uno con la clave de su campo.
+     */
+    private static final class Revision {
+        private final Map<String, String> errores = new LinkedHashMap<>();
+
+        /** Devuelve el valor validado, o {@code null} si el campo tiene un error (queda anotado). */
+        <T> T campo(String clave, Supplier<T> regla) {
+            try {
+                return regla.get();
+            } catch (NegocioException exception) {
+                errores.putIfAbsent(clave, exception.getMessage());
+                return null;
+            }
+        }
+
+        void exigir(boolean cumple, String clave, String mensaje) {
+            if (!cumple) {
+                errores.putIfAbsent(clave, mensaje);
+            }
+        }
+
+        void terminar() {
+            if (!errores.isEmpty()) {
+                throw new DatosInvalidosException(errores);
+            }
         }
     }
 

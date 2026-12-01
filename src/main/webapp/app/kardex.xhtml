@@ -87,9 +87,12 @@
                     <h:messages for="formulario" styleClass="mensajes-hoja"/>
                     <div class="campo">
                         <h:outputLabel for="item" styleClass="form-label" value="Ítem"/>
-                        <h:selectOneMenu id="item" value="#{kardex.item}" styleClass="form-select">
+                        <h:selectOneMenu id="item" value="#{kardex.item}"
+                                         styleClass="form-select #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                         p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}">
                             <f:selectItems value="#{kardex.items}"/>
                         </h:selectOneMenu>
+                        <h:message for="item" styleClass="error-campo"/>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="tipo" styleClass="form-label" value="Movimiento"/>
@@ -99,7 +102,7 @@
                     </div>
                     <div class="campo">
                         <h:outputLabel for="cantidad" styleClass="form-label" value="Cantidad"/>
-                        <h:inputText id="cantidad" value="#{kardex.cantidad}" p:inputmode="decimal" p:aria-describedby="formulario:cantidad-ayuda"
+                        <h:inputText id="cantidad" required="true" requiredMessage="Cantidad: escribe un número de 0 o más, con hasta dos decimales." value="#{kardex.cantidad}" p:inputmode="decimal" p:aria-describedby="formulario:cantidad-ayuda"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="cantidad" styleClass="error-campo"/>
@@ -107,8 +110,11 @@
                     </div>
                     <div class="campo">
                         <h:outputLabel for="motivo" styleClass="form-label" value="Motivo"/>
-                        <h:inputText id="motivo" value="#{kardex.motivo}" p:autocomplete="off" p:maxlength="255" styleClass="form-control"
+                        <h:inputText id="motivo" required="true" requiredMessage="Motivo: escríbelo (hasta 255 caracteres)." value="#{kardex.motivo}" p:autocomplete="off" p:maxlength="255"
+                                     styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                     p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"
                                      p:placeholder="Ej.: compra a proveedor"/>
+                        <h:message for="motivo" styleClass="error-campo"/>
                     </div>
                     <div class="hoja-pie">
                         <h:commandButton value="Registrar" action="#{kardex.registrar}" styleClass="btn-principal"/>

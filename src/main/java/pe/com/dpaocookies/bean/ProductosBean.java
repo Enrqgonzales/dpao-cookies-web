@@ -60,7 +60,7 @@ public class ProductosBean extends BeanBase {
         try {
             facade().guardarProducto(sabor);
         } catch (AplicacionException exception) {
-            vista().errorEn(ID_HOJA, exception.getMessage());
+            mostrarError(ID_HOJA, exception);
             return null;
         }
         vista().exito((esNuevo ? "Sabor registrado · " : "Sabor guardado · ") + sabor.getNombre().trim());

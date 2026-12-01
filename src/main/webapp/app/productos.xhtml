@@ -116,21 +116,30 @@
                     <h:messages for="formulario" styleClass="mensajes-hoja"/>
                     <div class="campo">
                         <h:outputLabel for="codigo" styleClass="form-label" value="Código"/>
-                        <h:inputText id="codigo" value="#{productos.sabor.codigo}" p:autocomplete="off" styleClass="form-control"/>
+                        <h:inputText id="codigo" required="true" requiredMessage="Código: escríbelo (hasta 20 caracteres)." value="#{productos.sabor.codigo}" p:autocomplete="off"
+                                     styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                     p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
+                        <h:message for="codigo" styleClass="error-campo"/>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="nombre" styleClass="form-label" value="Nombre"/>
-                        <h:inputText id="nombre" value="#{productos.sabor.nombre}" p:autocomplete="off" styleClass="form-control"/>
+                        <h:inputText id="nombre" required="true" requiredMessage="Nombre: escríbelo (hasta 100 caracteres)." value="#{productos.sabor.nombre}" p:autocomplete="off"
+                                     styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                     p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
+                        <h:message for="nombre" styleClass="error-campo"/>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="categoria" styleClass="form-label" value="Categoría"/>
-                        <h:selectOneMenu id="categoria" value="#{productos.sabor.idCategoria}" styleClass="form-select">
+                        <h:selectOneMenu id="categoria" value="#{productos.sabor.idCategoria}"
+                                         styleClass="form-select #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                         p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}">
                             <f:selectItems value="#{productos.categoriasDeSabor}" var="c" itemValue="#{c.idCategoria}" itemLabel="#{c.nombre}"/>
                         </h:selectOneMenu>
+                        <h:message for="categoria" styleClass="error-campo"/>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="precio" styleClass="form-label" value="Precio de venta (S/)"/>
-                        <h:inputText id="precio" value="#{productos.sabor.precioVenta}" p:inputmode="decimal"
+                        <h:inputText id="precio" required="true" requiredMessage="Precio de venta: escribe un número de 0 o más, con hasta dos decimales." value="#{productos.sabor.precioVenta}" p:inputmode="decimal"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="precio" styleClass="error-campo"/>

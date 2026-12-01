@@ -60,7 +60,7 @@ public class InsumosBean extends BeanBase {
         try {
             facade().registrarInsumo(nuevo);
         } catch (AplicacionException exception) {
-            vista().errorEn(ID_HOJA, exception.getMessage());
+            mostrarError(ID_HOJA, exception);
             return null;
         }
         vista().exito("Insumo registrado · " + nuevo.getNombre().trim());

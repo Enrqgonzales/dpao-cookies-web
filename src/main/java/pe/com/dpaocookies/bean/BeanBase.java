@@ -1,6 +1,8 @@
 package pe.com.dpaocookies.bean;
 
 import java.io.Serializable;
+import pe.com.dpaocookies.exception.AplicacionException;
+import pe.com.dpaocookies.exception.DatosInvalidosException;
 import pe.com.dpaocookies.facade.InventarioFacade;
 
 /**
@@ -35,6 +37,19 @@ public abstract class BeanBase implements Serializable {
             vista = new VistaJsf();
         }
         return vista;
+    }
+
+    /**
+     * Muestra el error de un formulario: cada campo inválido recibe su mensaje junto a él
+     * ({@code formulario:codigo}); lo demás (código repetido, falla de conexión) va arriba.
+     */
+    protected void mostrarError(String idFormulario, AplicacionException exception) {
+        if (exception instanceof DatosInvalidosException) {
+            ((DatosInvalidosException) exception).getErrores()
+                    .forEach((campo, mensaje) -> vista().errorEn(idFormulario + ":" + campo, mensaje));
+        } else {
+            vista().errorEn(idFormulario, exception.getMessage());
+        }
     }
 
     /** Redirección tras un POST correcto (Post/Redirect/Get). */

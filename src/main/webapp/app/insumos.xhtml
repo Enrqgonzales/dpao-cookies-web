@@ -78,45 +78,54 @@
                     <h:messages for="formulario" styleClass="mensajes-hoja"/>
                     <div class="campo">
                         <h:outputLabel for="codigo" styleClass="form-label" value="Código"/>
-                        <h:inputText id="codigo" value="#{insumos.nuevo.codigo}" p:autocomplete="off"
+                        <h:inputText id="codigo" required="true" requiredMessage="Código: escríbelo (hasta 20 caracteres)." value="#{insumos.nuevo.codigo}" p:autocomplete="off"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="codigo" styleClass="error-campo"/>
                     </div>
                     <div class="campo">
                         <h:outputLabel for="nombre" styleClass="form-label" value="Nombre"/>
-                        <h:inputText id="nombre" value="#{insumos.nuevo.nombre}" p:autocomplete="off" styleClass="form-control"/>
+                        <h:inputText id="nombre" required="true" requiredMessage="Nombre: escríbelo (hasta 100 caracteres)." value="#{insumos.nuevo.nombre}" p:autocomplete="off"
+                                     styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                     p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
+                        <h:message for="nombre" styleClass="error-campo"/>
                     </div>
                     <div class="campo row g-2">
                         <div class="col-5">
                             <h:outputLabel for="unidad" styleClass="form-label" value="Unidad"/>
-                            <h:selectOneMenu id="unidad" value="#{insumos.nuevo.unidadMedida}" styleClass="form-select">
+                            <h:selectOneMenu id="unidad" value="#{insumos.nuevo.unidadMedida}"
+                                             styleClass="form-select #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                             p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}">
                                 <f:selectItems value="#{insumos.unidades}"/>
                             </h:selectOneMenu>
                         </div>
                         <div class="col-7">
                             <h:outputLabel for="categoria" styleClass="form-label" value="Categoría"/>
-                            <h:selectOneMenu id="categoria" value="#{insumos.nuevo.idCategoria}" styleClass="form-select">
+                            <h:selectOneMenu id="categoria" value="#{insumos.nuevo.idCategoria}"
+                                             styleClass="form-select #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
+                                             p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}">
                                 <f:selectItems value="#{insumos.categorias}" var="c" itemValue="#{c.idCategoria}" itemLabel="#{c.nombre}"/>
                             </h:selectOneMenu>
                         </div>
+                        <h:message for="unidad" styleClass="error-campo col-12"/>
+                        <h:message for="categoria" styleClass="error-campo col-12"/>
                     </div>
                     <div class="campo row g-2">
                         <div class="col-6">
                             <h:outputLabel for="stock" styleClass="form-label" value="Stock actual"/>
-                            <h:inputText id="stock" value="#{insumos.nuevo.stockActual}" p:inputmode="decimal"
+                            <h:inputText id="stock" required="true" requiredMessage="Stock actual: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockActual}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-6">
                             <h:outputLabel for="minimo" styleClass="form-label" value="Stock mínimo"/>
-                            <h:inputText id="minimo" value="#{insumos.nuevo.stockMinimo}" p:inputmode="decimal"
+                            <h:inputText id="minimo" required="true" requiredMessage="Stock mínimo: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockMinimo}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-12">
                             <h:outputLabel for="costo" styleClass="form-label" value="Costo unitario (S/)"/>
-                            <h:inputText id="costo" value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
+                            <h:inputText id="costo" required="true" requiredMessage="Costo unitario: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>

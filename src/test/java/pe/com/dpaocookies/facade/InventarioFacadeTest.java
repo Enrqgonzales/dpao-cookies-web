@@ -27,6 +27,7 @@ import pe.com.dpaocookies.dto.MovimientoDTO;
 import pe.com.dpaocookies.dto.ProductoDTO;
 import pe.com.dpaocookies.dto.ResumenTableroDTO;
 import pe.com.dpaocookies.dto.SolicitudMovimientoDTO;
+import pe.com.dpaocookies.exception.DatosInvalidosException;
 import pe.com.dpaocookies.exception.NegocioException;
 import pe.com.dpaocookies.exception.ServicioException;
 import pe.com.dpaocookies.exception.StockInsuficienteException;
@@ -227,6 +228,19 @@ class InventarioFacadeTest {
         NegocioException error = assertThrows(NegocioException.class, () -> facade.guardarProducto(gratis));
         assertEquals("Precio de venta: debe ser mayor que 0.", error.getMessage());
         assertNull(productos.registrado, "el precio cero no llega al DAO");
+    }
+
+    @Test
+    void todosLosCamposInvalidosSeInformanJuntosConSuCampo() {
+        ProductoDTO incompleto = productoDTO(0);
+        incompleto.setCodigo(" ");
+        incompleto.setNombre("");
+        incompleto.setPrecioVenta(new BigDecimal("0"));
+        DatosInvalidosException error = assertThrows(DatosInvalidosException.class,
+                () -> facade.guardarProducto(incompleto));
+        assertEquals(List.of("codigo", "nombre", "precio"), new ArrayList<>(error.getErrores().keySet()));
+        assertEquals("Precio de venta: debe ser mayor que 0.", error.getErrores().get("precio"));
+        assertNull(productos.registrado, "nada inválido llega al DAO");
     }
 
     // ----------------------------------------------------------------- Kardex

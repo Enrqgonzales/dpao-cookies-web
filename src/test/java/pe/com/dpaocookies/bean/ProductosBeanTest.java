@@ -7,12 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pe.com.dpaocookies.bean.Dobles.FachadaFalsa;
 import pe.com.dpaocookies.bean.Dobles.VistaFalsa;
 import pe.com.dpaocookies.dto.ProductoDTO;
+import pe.com.dpaocookies.exception.DatosInvalidosException;
 import pe.com.dpaocookies.exception.NegocioException;
 
 class ProductosBeanTest {
@@ -104,6 +107,18 @@ class ProductosBeanTest {
         bean.setHoja("nuevo");
         assertNull(bean.guardar());
         assertEquals(List.of("formulario|Nombre: es obligatorio."), vista.erroresEn);
+    }
+
+    @Test
+    void cadaCampoInvalidoRecibeSuMensajeJuntoAEl() {
+        Map<String, String> errores = new LinkedHashMap<>();
+        errores.put("codigo", "Código: escríbelo (hasta 20 caracteres).");
+        errores.put("precio", "Precio de venta: debe ser mayor que 0.");
+        fachada.falla = new DatosInvalidosException(errores);
+        bean.setHoja("nuevo");
+        assertNull(bean.guardar());
+        assertEquals(List.of("formulario:codigo|Código: escríbelo (hasta 20 caracteres).",
+                "formulario:precio|Precio de venta: debe ser mayor que 0."), vista.erroresEn);
     }
 
     @Test
