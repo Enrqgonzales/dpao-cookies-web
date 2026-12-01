@@ -102,7 +102,7 @@
                     </div>
                     <div class="campo">
                         <h:outputLabel for="cantidad" styleClass="form-label" value="Cantidad"/>
-                        <h:inputText id="cantidad" required="true" requiredMessage="Cantidad: escribe un número de 0 o más, con hasta dos decimales." value="#{kardex.cantidad}" p:inputmode="decimal" p:aria-describedby="formulario:cantidad-ayuda"
+                        <h:inputText id="cantidad" label="Cantidad" required="true" requiredMessage="Cantidad: escribe un número de 0 o más, con hasta dos decimales." value="#{kardex.cantidad}" p:inputmode="decimal" p:aria-describedby="formulario:cantidad-ayuda"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="cantidad" styleClass="error-campo"/>
@@ -149,14 +149,14 @@
                     <div class="campo row g-2">
                         <div class="col-6">
                             <h:outputLabel for="desde" styleClass="form-label" value="Desde"/>
-                            <h:inputText id="desde" value="#{kardex.desde}" p:type="date"
+                            <h:inputText id="desde" label="Desde" value="#{kardex.desde}" p:type="date"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}">
                                 <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
                             </h:inputText>
                         </div>
                         <div class="col-6">
                             <h:outputLabel for="hasta" styleClass="form-label" value="Hasta"/>
-                            <h:inputText id="hasta" value="#{kardex.hasta}" p:type="date"
+                            <h:inputText id="hasta" label="Hasta" value="#{kardex.hasta}" p:type="date"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}">
                                 <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
                             </h:inputText>

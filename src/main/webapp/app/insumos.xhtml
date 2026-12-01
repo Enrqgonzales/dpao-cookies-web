@@ -113,19 +113,19 @@
                     <div class="campo row g-2">
                         <div class="col-6">
                             <h:outputLabel for="stock" styleClass="form-label" value="Stock actual"/>
-                            <h:inputText id="stock" required="true" requiredMessage="Stock actual: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockActual}" p:inputmode="decimal"
+                            <h:inputText id="stock" label="Stock actual" required="true" requiredMessage="Stock actual: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockActual}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-6">
                             <h:outputLabel for="minimo" styleClass="form-label" value="Stock mínimo"/>
-                            <h:inputText id="minimo" required="true" requiredMessage="Stock mínimo: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockMinimo}" p:inputmode="decimal"
+                            <h:inputText id="minimo" label="Stock mínimo" required="true" requiredMessage="Stock mínimo: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.stockMinimo}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
                         <div class="col-12">
                             <h:outputLabel for="costo" styleClass="form-label" value="Costo unitario (S/)"/>
-                            <h:inputText id="costo" required="true" requiredMessage="Costo unitario: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
+                            <h:inputText id="costo" label="Costo unitario" required="true" requiredMessage="Costo unitario: escribe un número de 0 o más, con hasta dos decimales." value="#{insumos.nuevo.costoUnitario}" p:inputmode="decimal"
                                          styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         </div>
@@ -157,7 +157,7 @@
                     <h:messages for="ajuste" styleClass="mensajes-hoja"/>
                     <div class="campo">
                         <h:outputLabel for="contado" styleClass="form-label" value="Stock contado (#{insumos.elegido.unidadMedida})"/>
-                        <h:inputText id="contado" value="#{insumos.stockContado}" p:inputmode="decimal"
+                        <h:inputText id="contado" label="Stock contado" value="#{insumos.stockContado}" p:inputmode="decimal"
                                      styleClass="form-control #{empty facesContext.getMessageList(component.clientId) ? '' : 'is-invalid'}"
                                      p:aria-invalid="#{not empty facesContext.getMessageList(component.clientId)}"/>
                         <h:message for="contado" styleClass="error-campo"/>
