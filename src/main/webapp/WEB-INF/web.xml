@@ -16,6 +16,29 @@
         <param-value>America/Lima</param-value>
     </context-param>
 
+    <!-- BootsFaces: la app ya trae Bootstrap 5 y jQuery (WebJar); BootsFaces no carga su Bootstrap 3,
+         su jQuery, Font Awesome ni su tema, para no mezclar estilos. -->
+    <context-param>
+        <param-name>net.bootsfaces.get_bootstrap_from_cdn</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>net.bootsfaces.get_jquery_from_cdn</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>net.bootsfaces.get_fontawesome_from_cdn</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>BootsFaces_USETHEME</param-name>
+        <param-value>false</param-value>
+    </context-param>
+    <context-param>
+        <param-name>BootsFaces_USE_VIEWPORT</param-name>
+        <param-value>false</param-value>
+    </context-param>
+
     <!-- JSF 2.3 (Mojarra). Production: sin trazas internas en pantalla. -->
     <context-param>
         <param-name>javax.faces.PROJECT_STAGE</param-name>

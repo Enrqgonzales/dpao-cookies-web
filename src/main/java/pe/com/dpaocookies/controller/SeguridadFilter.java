@@ -26,7 +26,7 @@ public class SeguridadFilter implements Filter {
         String path=r.getServletPath();
         // Archivos estáticos: sin fijar el charset de la respuesta; si se fija, Tomcat los lee con la
         // codificación del sistema y los vuelve a codificar (las tildes de un .js salían dañadas).
-        if(path.startsWith("/assets/") || path.startsWith("/javax.faces.resource/")) { chain.doFilter(req,res); return; }
+        if(path.startsWith("/assets/") || path.startsWith("/webjars/") || path.startsWith("/javax.faces.resource/")) { chain.doFilter(req,res); return; }
         p.setCharacterEncoding("UTF-8");
         p.setHeader("Cache-Control","no-store");
         HttpSession s=r.getSession();

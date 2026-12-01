@@ -3,7 +3,8 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-                xmlns:p="http://xmlns.jcp.org/jsf/passthrough">
+                xmlns:p="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:b="http://bootsfaces.net/ui">
     <ui:param name="seccion" value="insumos"/>
     <ui:define name="metadatos">
         <f:metadata>
@@ -13,11 +14,21 @@
         </f:metadata>
     </ui:define>
     <ui:define name="titulo">Insumos</ui:define>
+    <!-- jQuery (WebJar) para las llamadas Ajax a la API REST /api/insumos. -->
+    <ui:define name="cabeza">
+        <script src="#{request.contextPath}/webjars/jquery/3.7.1/jquery.min.js"></script>
+    </ui:define>
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/assets/js/insumos-api.js?v=1"></script>
+    </ui:define>
 
     <ui:define name="contenido">
         <div class="titulo-fila">
             <h1>Insumos</h1>
             <div class="derecha accion-principal">
+                <!-- BootsFaces: botón que descarga el inventario en Excel (Apache POI, ExcelInsumosServlet). -->
+                <b:button value="Excel" href="#{request.contextPath}/insumos/excel"
+                          styleClass="btn-secundario" title="Descargar los insumos en Excel"/>
                 <h:link outcome="insumos" styleClass="btn-principal">
                     <f:param name="hoja" value="nuevo"/>
                     <span class="ico ico-plus" aria-hidden="true"></span>Nuevo insumo
@@ -41,8 +52,8 @@
                 </h:column>
                 <h:column headerClass="num">
                     <f:facet name="header">Stock</f:facet>
-                    #{formato.monto(i.stockActual)}&#160;<span class="t-2">#{i.unidadMedida}</span>
-                    <ui:fragment rendered="#{i.bajoStock}"><span class="sub d-md-none"><span class="estado-alerta">Reponer</span></span></ui:fragment>
+                    <span data-stock="#{i.idInsumo}">#{formato.monto(i.stockActual)}</span>&#160;<span class="t-2">#{i.unidadMedida}</span>
+                    <span class="sub d-md-none #{i.bajoStock ? '' : 'd-none'}" data-reponer="#{i.idInsumo}"><span class="estado-alerta">Reponer</span></span>
                 </h:column>
                 <h:column headerClass="num">
                     <f:facet name="header">Mínimo</f:facet>
@@ -54,7 +65,7 @@
                 </h:column>
                 <h:column>
                     <f:facet name="header"><span class="visually-hidden">Estado</span></f:facet>
-                    <h:outputText rendered="#{i.bajoStock}" styleClass="estado-alerta" value="Reponer"/>
+                    <span class="estado-alerta #{i.bajoStock ? '' : 'd-none'}" data-reponer="#{i.idInsumo}">Reponer</span>
                 </h:column>
             </h:dataTable>
           </div>
@@ -69,7 +80,8 @@
         <!-- Hoja: nuevo insumo -->
         <ui:fragment rendered="#{insumos.hojaNuevo}">
             <div class="velo velo-hoja" role="dialog" aria-modal="true" aria-labelledby="h-nuevo">
-                <h:form id="formulario" styleClass="hoja" p:novalidate="novalidate">
+                <h:form id="formulario" styleClass="hoja" p:novalidate="novalidate"
+                        p:data-api="#{request.contextPath}/api/insumos" p:data-volver="#{request.contextPath}/app/insumos.xhtml">
                     <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
                     <div class="hoja-cabecera">
                         <h2 id="h-nuevo">Nuevo insumo</h2>
@@ -146,7 +158,8 @@
         <!-- Hoja: ajuste por conteo físico -->
         <ui:fragment rendered="#{insumos.hojaAjuste}">
             <div class="velo velo-hoja" role="dialog" aria-modal="true" aria-labelledby="h-ajuste">
-                <h:form id="ajuste" styleClass="hoja" p:novalidate="novalidate">
+                <h:form id="ajuste" styleClass="hoja" p:novalidate="novalidate" p:data-id="#{insumos.elegido.idInsumo}"
+                        p:data-api="#{request.contextPath}/api/insumos" p:data-volver="#{request.contextPath}/app/insumos.xhtml">
                     <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
                     <div class="hoja-cabecera">
                         <h2 id="h-ajuste">#{insumos.elegido.nombre}</h2>

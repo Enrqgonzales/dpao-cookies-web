@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Plantilla común de las pantallas con sesión: cabecera, secciones, cápsula, avisos y barra del celular.
-     Parámetros: seccion (tablero|insumos|productos|kardex). Zonas: metadatos, titulo, contenido, capas. -->
+     Parámetros: seccion (tablero|insumos|productos|kardex). Zonas: metadatos, titulo, cabeza, contenido, capas, scripts. -->
 <html lang="es" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -17,6 +17,7 @@
         <link rel="stylesheet" href="#{request.contextPath}/assets/css/iconos.css?v=4"/>
         <link rel="stylesheet" href="#{request.contextPath}/assets/css/dpao.css?v=4"/>
         <link rel="stylesheet" href="#{request.contextPath}/assets/css/app-jsf.css?v=4"/>
+        <ui:insert name="cabeza"/>
     </h:head>
     <h:body>
         <header class="app-cabecera">
@@ -70,6 +71,7 @@
         <ui:insert name="capas"/>
 
         <script src="#{request.contextPath}/assets/js/dpao.js?v=4"></script>
+        <ui:insert name="scripts"/>
     </h:body>
 </f:view>
 </html>
