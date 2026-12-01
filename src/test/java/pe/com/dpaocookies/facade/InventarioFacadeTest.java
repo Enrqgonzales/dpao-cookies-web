@@ -399,9 +399,6 @@ class InventarioFacadeTest {
     }
 
     private static final class CategoriaFalsa extends CategoriaDAO {
-        CategoriaFalsa() {
-            super(SIN_CONEXION);
-        }
 
         @Override
         public List<Categoria> listar() {

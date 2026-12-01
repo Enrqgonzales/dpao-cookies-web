@@ -6,7 +6,8 @@ import java.sql.SQLException;
 
 public final class ConexionBD {
 
-    private static String configuracion(String nombre) throws SQLException {
+    /** Valor de configuración (propiedad JVM o variable de entorno); falla si no existe. */
+    public static String configuracion(String nombre) throws SQLException {
         String valor = System.getProperty(nombre, System.getenv(nombre));
         if (valor == null) throw new SQLException("Falta configuración de base de datos: " + nombre);
         return valor;
