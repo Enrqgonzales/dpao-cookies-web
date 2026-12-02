@@ -58,7 +58,7 @@ Navegador ─► SeguridadFilter ─► FacesServlet (*.xhtml) ─► Managed Be
 Cuenta pública de demostración local:
 
 - **Usuario:** `demo`
-- **Contraseña:** `Demo-local-APF1`
+- **Contraseña:** se entrega en el informe y el manual del aula virtual (no se publica aquí)
 - **Dirección (JSF):** http://localhost:8080/dpao-cookies-web/ (lleva a `/app/acceso.xhtml`)
 - **Dirección (JSP del APF1):** http://localhost:8080/dpao-cookies-web/acceso
 
@@ -66,7 +66,7 @@ Antes de arrancar Tomcat, configurar esta cuenta en la misma terminal:
 
 ```powershell
 $env:DPAO_APP_USER='demo'
-$env:DPAO_APP_PASSWORD='Demo-local-APF1'
+$env:DPAO_APP_PASSWORD='<clave de acceso>'
 ```
 
 Después, seguir la instalación de MySQL, configuración de las variables `DPAO_DB_*`, compilación y despliegue descritos abajo. Para revisar con datos de ejemplo, crear una base nueva y cargar `sql/schema.sql` seguido de `sql/demo.sql`, en lugar de `sql/seed.sql`. Si Tomcat ya estaba iniciado, reiniciarlo desde la terminal configurada para que reciba las variables.
