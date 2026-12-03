@@ -7,8 +7,7 @@ Fuentes analizadas, entregadas por el dueño el 9 de octubre de 2026 (`../Datos 
 La estética es **cartoon retro y cálida**: el chef galleta del logo con contornos gruesos chocolate, letras
 redondeadas y gruesas, fondos mostaza y crema, y píldoras oscuras para los precios.
 
-La interfaz sigue la filosofía de diseño de Nexus del propietario (`nexus_erp/docs/diseno.md`), sin lo que
-no aplica aquí (estilos Vidrio y Tonal, personalización de color, modo oscuro y lo propio de SUNAT):
+La interfaz sigue una filosofía de diseño propia:
 **intuitiva, minimalista y medida**. Nada sobra, nada falta, y cada regla tiene una prueba.
 
 ## Paleta

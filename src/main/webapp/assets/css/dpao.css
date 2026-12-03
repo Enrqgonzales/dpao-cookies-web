@@ -1,6 +1,6 @@
 /* D'PAO COOKIES — tema de la interfaz sobre Bootstrap 5.3 (lienzos APF2, revisión 2).
    Paleta medida en el logo, el afiche y la caja (design/marca.md). Reglas de forma, letra y orden
-   tomadas de la filosofía de diseño de Nexus: sin scroll, una acción principal, sin textos de más. */
+   del proyecto: sin scroll, una acción principal, sin textos de más. */
 
 @font-face { font-family: "Baloo 2"; font-weight: 700; font-display: swap; src: url("../fonts/baloo-2-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "Baloo 2"; font-weight: 800; font-display: swap; src: url("../fonts/baloo-2-latin-800-normal.woff2") format("woff2"); }

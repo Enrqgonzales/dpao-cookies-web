@@ -58,7 +58,7 @@ Navegador ─► SeguridadFilter ─► FacesServlet (*.xhtml) ─► Managed Be
 Cuenta pública de demostración local:
 
 - **Usuario:** `demo`
-- **Contraseña:** se entrega en el informe y el manual del aula virtual (no se publica aquí)
+- **Contraseña:** se entrega por separado al docente (no se publica aquí)
 - **Dirección (JSF):** http://localhost:8080/dpao-cookies-web/ (lleva a `/app/acceso.xhtml`)
 - **Dirección (JSP del APF1):** http://localhost:8080/dpao-cookies-web/acceso
 
