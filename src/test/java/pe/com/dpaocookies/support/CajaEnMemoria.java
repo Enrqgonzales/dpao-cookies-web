@@ -126,6 +126,7 @@ public class CajaEnMemoria implements CajaRepositorio {
 
     @Override
     public List<CierreCaja> cierres(int idPuntoVenta, LocalDate desde, LocalDate hasta) {
-        throw new UnsupportedOperationException("Pendiente: cierres de la semana");
+        return cierres.stream().filter(c -> c.getPuntoVenta().getId() == idPuntoVenta
+                && !c.getFecha().isBefore(desde) && !c.getFecha().isAfter(hasta)).toList();
     }
 }

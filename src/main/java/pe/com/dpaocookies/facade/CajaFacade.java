@@ -100,7 +100,33 @@ public class CajaFacade {
 
     /** Resumen de la semana (lunes a domingo) que contiene la fecha: lo esperado y lo contado por medio de pago. */
     public ResumenSemanaDTO resumenSemana(String local, LocalDate fecha) {
-        throw new UnsupportedOperationException("Pendiente: resumen semanal");
+        PuntoVenta punto = punto(local);
+        LocalDate dia = fecha == null ? hoy() : fecha;
+        LocalDate desde = dia.minusDays(dia.getDayOfWeek().getValue() - 1L);
+        LocalDate hasta = desde.plusDays(6);
+        return ejecutar("resumir la semana", () -> {
+            List<CierreCaja> cierres = repositorio.cierres(punto.getId(), desde, hasta);
+            Map<MedioPago, Integer> ventas = new EnumMap<>(MedioPago.class);
+            Map<MedioPago, BigDecimal> esperado = new EnumMap<>(MedioPago.class);
+            Map<MedioPago, BigDecimal> contado = new EnumMap<>(MedioPago.class);
+            int conDiferencia = 0;
+            for (CierreCaja cierre : cierres) {
+                if (cierre.getDiferencia().signum() != 0) {
+                    conDiferencia++;
+                }
+                for (DetalleCierre d : cierre.getDetalles()) {
+                    ventas.merge(d.getMedioPago(), d.getVentas(), Integer::sum);
+                    esperado.merge(d.getMedioPago(), d.getEsperado(), BigDecimal::add);
+                    contado.merge(d.getMedioPago(), d.getDeclarado(), BigDecimal::add);
+                }
+            }
+            List<MedioCajaDTO> medios = new ArrayList<>();
+            for (MedioPago medio : MedioPago.values()) {
+                medios.add(new MedioCajaDTO(medio.name(), medio.getEtiqueta(), ventas.getOrDefault(medio, 0),
+                        esperado.getOrDefault(medio, cero()).setScale(2), contado.getOrDefault(medio, cero()).setScale(2)));
+            }
+            return new ResumenSemanaDTO(punto.getNombre(), desde, hasta, cierres.size(), conDiferencia, medios);
+        });
     }
 
     // ---------------------------------------------------------------- Operaciones

@@ -173,7 +173,11 @@ public class CajaDAO implements CajaRepositorio {
 
     @Override
     public List<CierreCaja> cierres(int idPuntoVenta, LocalDate desde, LocalDate hasta) {
-        throw new UnsupportedOperationException("Pendiente: cierres de la semana");
+        return leer(em -> em.createQuery("SELECT DISTINCT c FROM CierreCaja c JOIN FETCH c.vendedora "
+                + "JOIN FETCH c.puntoVenta WHERE c.puntoVenta.id = :punto AND c.fecha BETWEEN :desde AND :hasta "
+                + "ORDER BY c.fecha, c.id", CierreCaja.class)
+                .setParameter("punto", idPuntoVenta).setParameter("desde", desde).setParameter("hasta", hasta)
+                .getResultList().stream().map(CajaDAO::conDetalles).toList());
     }
 
     /** Carga las líneas del cierre mientras el EntityManager sigue abierto. */
