@@ -1,0 +1,222 @@
+<ui:composition template="/WEB-INF/plantillas/app.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://xmlns.jcp.org/jsf/passthrough">
+    <!-- Caja por punto de venta y vendedora.
+         Izquierda: ventas del día con jQuery contra la API REST (GET/POST/PUT).
+         Derecha: cierre JSF; la diferencia se recalcula con f:ajax al escribir cada monto. -->
+    <ui:param name="seccion" value="caja"/>
+    <ui:define name="metadatos">
+        <f:metadata>
+            <f:viewParam name="vendedora" value="#{caja.vendedora}"/>
+            <f:viewAction action="#{caja.preparar}"/>
+        </f:metadata>
+    </ui:define>
+    <ui:define name="titulo">Caja</ui:define>
+    <ui:define name="cabeza">
+        <!-- jQuery (WebJar) para las ventas por Ajax contra la API REST /api/caja. -->
+        <script src="#{request.contextPath}/webjars/jquery/3.7.1/jquery.min.js"></script>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <div id="caja-app" data-contexto="#{request.contextPath}" data-vendedora="#{caja.vendedora}" data-cerrada="#{caja.caja.cerrada}" class="d-flex flex-column flex-fill gap-3">
+            <div class="titulo-fila titulo-caja">
+                <h1>Caja</h1>
+                <form method="get" action="#{request.contextPath}/app/caja.xhtml" class="elegir-vendedora">
+                    <label class="etiqueta-turno" for="vendedora">Turno de</label>
+                    <select id="vendedora" name="vendedora" class="form-select">
+                        <ui:repeat value="#{caja.vendedoras}" var="v">
+                            <option value="#{v.id}" selected="#{v.id eq caja.vendedora ? 'selected' : null}">#{v.nombre}</option>
+                        </ui:repeat>
+                    </select>
+                    <noscript><button type="submit" class="btn-secundario">Ver</button></noscript>
+                </form>
+                <span class="t-2 d-none d-md-inline">#{caja.fechaTexto}</span>
+            </div>
+
+            <h:panelGroup layout="block" styleClass="dos-columnas" rendered="#{not empty caja.caja}">
+                <!-- Ventas del día (jQuery + API REST) -->
+                <section class="superficie" aria-labelledby="t-ventas">
+                    <div class="superficie-encabezado apilable">
+                        <h2 id="t-ventas"><span class="paso-num" aria-hidden="true">1</span>Ventas de hoy</h2>
+                        <span class="derecha t-2" id="ventas-resumen">#{caja.caja.ventas.size()} ventas</span>
+                    </div>
+                    <p class="t-2 ayuda-paso">#{caja.caja.cerrada ? 'El día ya se cerró. Puedes revisar las ventas y el cuadre.' : 'Elige el sabor, cuántas galletas y cómo pagó el cliente. Si te equivocas de medio, cámbialo en la lista.'}</p>
+
+                    <ui:fragment rendered="#{not caja.caja.cerrada}">
+                        <form id="form-venta" class="mb-3" novalidate="novalidate">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-12 col-lg-6">
+                                    <label class="form-label" for="venta-sabor">Sabor</label>
+                                    <select id="venta-sabor" class="form-select">
+                                        <ui:repeat value="#{caja.sabores}" var="s">
+                                            <option value="#{s.idProducto}" data-nombre="#{s.nombre}" data-precio="#{s.precioVenta}" data-stock="#{s.stockActual}" disabled="#{s.stockActual.signum() le 0 ? 'disabled' : null}">#{s.nombre} · S/ #{formato.monto(s.precioVenta)} · #{formato.unidades(s.stockActual)} en vitrina</option>
+                                        </ui:repeat>
+                                    </select>
+                                </div>
+                                <div class="col-4 col-lg-2">
+                                    <label class="form-label" for="venta-cantidad">Cantidad</label>
+                                    <input id="venta-cantidad" type="number" min="1" max="100" value="1" inputmode="numeric" class="form-control"/>
+                                </div>
+                                <div class="col-8 col-lg-4">
+                                    <button type="submit" class="btn-principal w-100"><span class="ico ico-plus" aria-hidden="true"></span>Registrar venta</button>
+                                </div>
+                            </div>
+                            <fieldset class="mt-2">
+                                <legend class="form-label mb-1">Medio de pago</legend>
+                                <div class="medios-pago" role="radiogroup">
+                                    <ui:repeat value="#{caja.medios}" var="m" varStatus="st">
+                                        <input type="radio" class="btn-check" name="venta-medio" id="medio-#{m}" value="#{m}" checked="#{st.first ? 'checked' : null}"/>
+                                        <label class="medio-pago" for="medio-#{m}">#{m.etiqueta}</label>
+                                    </ui:repeat>
+                                </div>
+                            </fieldset>
+                            <p id="venta-error" class="error-campo mt-2" role="alert" hidden="hidden"></p>
+                        </form>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{caja.caja.cerrada}">
+                        <p class="estado-neutro mb-3"><span class="ico ico-check ico-16" aria-hidden="true"></span>Caja cerrada: ya no se registran ventas de este día.</p>
+                    </ui:fragment>
+
+                    <p id="ventas-vacio" class="t-2" hidden="hidden">Aún no hay ventas hoy.</p>
+                    <table id="ventas-tabla" class="tabla">
+                        <caption class="visually-hidden">Ventas del día</caption>
+                        <thead><tr><th scope="col">Sabor</th><th scope="col" class="num">Importe (S/)</th><th scope="col" class="text-end">Medio</th></tr></thead>
+                        <tbody id="ventas-cuerpo"></tbody>
+                    </table>
+                </section>
+
+                <!-- Cierre de caja (JSF + f:ajax) -->
+                <section class="superficie" aria-labelledby="t-cierre">
+                    <div class="superficie-encabezado"><h2 id="t-cierre"><span class="paso-num" aria-hidden="true">2</span>Cierre de caja</h2></div>
+                    <p class="t-2 ayuda-paso">#{caja.caja.cerrada ? 'Así quedó el cuadre de este día.' : 'Al terminar el turno, cuenta el dinero y escribe cuánto hay por cada medio. La diferencia se calcula sola.'}</p>
+                    <h:form id="cierre" p:novalidate="novalidate">
+                        <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
+                        <h:commandButton id="refrescar" value="Recalcular" styleClass="visually-hidden" tabindex="-1" p:aria-hidden="true">
+                            <f:ajax execute="@this" listener="#{caja.refrescar}" render="cuadro justificacion"/>
+                        </h:commandButton>
+                        <h:messages for="cierre" styleClass="mensajes-hoja mb-2"/>
+
+                        <h:panelGroup id="cuadro" layout="block">
+                            <table class="tabla tabla-cuadre">
+                                <caption class="visually-hidden">Dinero por medio de pago</caption>
+                                <colgroup><col class="c-medio"/><col class="c-esperado"/><col class="c-declarado"/><col class="c-diferencia"/></colgroup>
+                                <thead><tr><th scope="col">Medio</th><th scope="col" class="num">Esperado</th><th scope="col" class="num">Contado</th><th scope="col" class="num">Diferencia</th></tr></thead>
+                                <tbody>
+                                    <ui:repeat value="#{caja.cuadre}" var="m">
+                                        <tr>
+                                            <td><span class="t-fuerte">#{m.etiqueta}</span><span class="sub">#{m.ventas} #{m.ventas eq 1 ? 'venta' : 'ventas'}</span></td>
+                                            <td class="num">#{formato.monto(m.esperado)}</td>
+                                            <td class="num">
+                                                <h:outputText rendered="#{caja.caja.cerrada}" value="#{formato.monto(m.declarado)}"/>
+                                                <h:inputText rendered="#{not caja.caja.cerrada}" id="declarado" value="#{caja.declarado[m.medio]}"
+                                                             styleClass="form-control text-end campo-monto" p:inputmode="decimal" p:placeholder="0.00"
+                                                             p:aria-label="Contado en #{m.etiqueta}" converterMessage="#{m.etiqueta}: escribe un monto como 41.50">
+                                                    <f:converter converterId="javax.faces.BigDecimal"/>
+                                                    <f:ajax event="change" execute="@this" render=":cierre:cuadro :cierre:justificacion"/>
+                                                </h:inputText>
+                                            </td>
+                                            <td class="num">
+                                                <ui:fragment rendered="#{m.estado eq 'pendiente'}"><span class="t-2">—</span></ui:fragment>
+                                                <ui:fragment rendered="#{m.estado eq 'cuadra'}"><span class="estado-ok"><span class="ico ico-check ico-16" aria-hidden="true"></span>Cuadra</span></ui:fragment>
+                                                <ui:fragment rendered="#{m.estado eq 'falta'}"><span class="estado-alerta">Falta #{formato.monto(m.diferencia.abs())}</span></ui:fragment>
+                                                <ui:fragment rendered="#{m.estado eq 'sobra'}"><span class="estado-alerta">Sobra #{formato.monto(m.diferencia)}</span></ui:fragment>
+                                            </td>
+                                        </tr>
+                                    </ui:repeat>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="t-fuerte">
+                                        <td>Total</td>
+                                        <td class="num">#{formato.monto(caja.caja.totalEsperado)}</td>
+                                        <td class="num">#{formato.monto(caja.totalDeclarado)}</td>
+                                        <td class="num">
+                                            <h:outputText rendered="#{empty caja.diferenciaTotal}" value="—" styleClass="t-2"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() eq 0}" value="Cuadra" styleClass="estado-ok"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() lt 0}" value="Falta #{formato.monto(caja.diferenciaTotal.abs())}" styleClass="estado-alerta"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() gt 0}" value="Sobra #{formato.monto(caja.diferenciaTotal)}" styleClass="estado-alerta"/>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </h:panelGroup>
+
+                        <h:panelGroup id="justificacion" layout="block" styleClass="mt-3">
+                            <ui:fragment rendered="#{caja.caja.cerrada}">
+                                <p class="#{caja.caja.cierre.cuadra ? 'estado-ok' : 'estado-alerta'} mb-1">
+                                    #{caja.caja.cierre.cuadra ? 'Caja cerrada · cuadra' : 'Caja cerrada con diferencia justificada'}
+                                </p>
+                                <ui:fragment rendered="#{not caja.caja.cierre.cuadra}">
+                                    <p class="mb-0"><span class="t-fuerte">#{caja.caja.cierre.motivo}:</span> #{caja.caja.cierre.detalle}</p>
+                                </ui:fragment>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not caja.caja.cerrada}">
+                                <ui:fragment rendered="#{caja.conDiferencia}">
+                                    <div class="campo">
+                                        <h:outputLabel for="motivo" styleClass="form-label" value="Motivo de la diferencia"/>
+                                        <h:selectOneMenu id="motivo" value="#{caja.motivo}" styleClass="form-select">
+                                            <f:selectItem itemLabel="Elige el motivo" itemValue="#{null}" noSelectionOption="true"/>
+                                            <f:selectItems value="#{caja.motivos}"/>
+                                        </h:selectOneMenu>
+                                    </div>
+                                    <div class="campo">
+                                        <h:outputLabel for="detalle" styleClass="form-label" value="Qué pasó"/>
+                                        <h:inputTextarea id="detalle" value="#{caja.detalle}" rows="3" styleClass="form-control" p:maxlength="255"/>
+                                    </div>
+                                </ui:fragment>
+                                <!-- Cerrar no se puede deshacer: primero se muestra el resumen y se pide confirmar. -->
+                                <button type="button" class="btn-principal w-100 mt-2" id="pedir-cierre" aria-controls="cierre:confirmar">Cerrar caja</button>
+                                <div id="cierre:confirmar" class="confirmar-cierre mt-2" hidden="hidden" role="group" aria-labelledby="t-confirmar">
+                                    <p id="t-confirmar" class="t-fuerte mb-2">¿Cerrar la caja de #{caja.nombreVendedora}?</p>
+                                    <dl class="resumen-cierre">
+                                        <div><dt>Esperado</dt><dd>S/ #{formato.monto(caja.caja.totalEsperado)}</dd></div>
+                                        <div><dt>Contado</dt><dd>S/ #{formato.monto(caja.totalDeclarado)}</dd></div>
+                                        <div><dt>Resultado</dt><dd>
+                                            <h:outputText rendered="#{empty caja.diferenciaTotal}" value="Falta escribir lo contado" styleClass="t-2"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() eq 0}" value="Cuadra" styleClass="estado-ok"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() lt 0}" value="Falta S/ #{formato.monto(caja.diferenciaTotal.abs())}" styleClass="estado-alerta"/>
+                                            <h:outputText rendered="#{not empty caja.diferenciaTotal and caja.diferenciaTotal.signum() gt 0}" value="Sobra S/ #{formato.monto(caja.diferenciaTotal)}" styleClass="estado-alerta"/>
+                                        </dd></div>
+                                    </dl>
+                                    <p class="t-2 mb-2">Después de cerrar ya no se registran ventas de este día.</p>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn-secundario flex-fill" id="volver-cierre">Volver</button>
+                                        <h:commandButton value="Sí, cerrar caja" action="#{caja.cerrar}" styleClass="btn-principal flex-fill"/>
+                                    </div>
+                                </div>
+                            </ui:fragment>
+                        </h:panelGroup>
+                    </h:form>
+                </section>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="superficie" rendered="#{empty caja.caja}">
+                <div class="vacio"><img src="#{request.contextPath}/assets/img/chef-galleta.png" alt=""/><h2>No hay vendedoras registradas para este local</h2>
+                    <p class="t-2">Carga sql/caja.sql en la base de datos.</p></div>
+            </h:panelGroup>
+
+            <!-- Historial de cierres (h:dataTable con datos de JPA) -->
+            <h:panelGroup layout="block" styleClass="superficie" rendered="#{not empty caja.cierres}">
+                <div class="superficie-encabezado">
+                    <h2>Últimos cierres</h2>
+                </div>
+                <h:dataTable value="#{caja.cierres}" var="c" styleClass="tabla tabla-movil tabla-cierres" columnClasses=",,num,num,"
+                             headerClass="">
+                    <h:column><f:facet name="header">Fecha</f:facet>#{c.fecha}</h:column>
+                    <h:column><f:facet name="header">Vendedora</f:facet>#{c.vendedora}<span class="sub">#{c.puntoVenta}</span></h:column>
+                    <h:column><f:facet name="header">Esperado</f:facet>#{formato.monto(c.totalEsperado)}</h:column>
+                    <h:column><f:facet name="header">Diferencia</f:facet>
+                        <h:outputText styleClass="#{c.cuadra ? 'estado-ok' : 'estado-alerta'}" value="#{c.cuadra ? 'Cuadra' : formato.monto(c.diferencia)}"/>
+                    </h:column>
+                    <h:column><f:facet name="header">Motivo</f:facet>#{c.motivo}</h:column>
+                </h:dataTable>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+
+    <ui:define name="scripts">
+        <script src="#{request.contextPath}/assets/js/caja.js?v=1"></script>
+    </ui:define>
+</ui:composition>

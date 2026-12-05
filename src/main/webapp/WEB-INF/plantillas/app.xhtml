@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Plantilla común de las pantallas con sesión: cabecera, secciones, cápsula, avisos y barra del celular.
-     Parámetros: seccion (tablero|insumos|productos|kardex). Zonas: metadatos, titulo, cabeza, contenido, capas, scripts. -->
+     Parámetros: seccion (tablero|insumos|productos|kardex|caja). Zonas: metadatos, titulo, cabeza, contenido, capas, scripts. -->
 <html lang="es" xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -31,6 +31,7 @@
                         <li><h:link outcome="insumos" p:title="Insumos" p:aria-current="#{seccion eq 'insumos' ? 'page' : null}"><span class="ico ico-wheat" aria-hidden="true"></span><span class="etq">Insumos</span></h:link></li>
                         <li><h:link outcome="productos" p:title="Productos" p:aria-current="#{seccion eq 'productos' ? 'page' : null}"><span class="ico ico-cookie" aria-hidden="true"></span><span class="etq">Productos</span></h:link></li>
                         <li><h:link outcome="kardex" p:title="Kardex" p:aria-current="#{seccion eq 'kardex' ? 'page' : null}"><span class="ico ico-arrow-left-right" aria-hidden="true"></span><span class="etq">Kardex</span></h:link></li>
+                        <li><h:link outcome="caja" p:title="Caja" p:aria-current="#{seccion eq 'caja' ? 'page' : null}"><span class="ico ico-wallet" aria-hidden="true"></span><span class="etq">Caja</span></h:link></li>
                     </ul>
                 </nav>
                 <!-- La cápsula: local · lo que pide atención hoy. Lleva a la lista de atención del tablero. -->
@@ -60,6 +61,7 @@
                 <li><h:link outcome="insumos" p:aria-label="Insumos" p:aria-current="#{seccion eq 'insumos' ? 'page' : null}"><span class="ico ico-wheat" aria-hidden="true"></span><span class="etq">Insumos</span></h:link></li>
                 <li><h:link outcome="productos" p:aria-label="Productos" p:aria-current="#{seccion eq 'productos' ? 'page' : null}"><span class="ico ico-cookie" aria-hidden="true"></span><span class="etq">Productos</span></h:link></li>
                 <li><h:link outcome="kardex" p:aria-label="Kardex" p:aria-current="#{seccion eq 'kardex' ? 'page' : null}"><span class="ico ico-arrow-left-right" aria-hidden="true"></span><span class="etq">Kardex</span></h:link></li>
+                <li><h:link outcome="caja" p:aria-label="Caja" p:aria-current="#{seccion eq 'caja' ? 'page' : null}"><span class="ico ico-wallet" aria-hidden="true"></span><span class="etq">Caja</span></h:link></li>
             </ul>
         </nav>
 
