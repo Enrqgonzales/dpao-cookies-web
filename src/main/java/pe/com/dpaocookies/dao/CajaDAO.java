@@ -171,6 +171,11 @@ public class CajaDAO implements CajaRepositorio {
                 .setMaxResults(limite).getResultList().stream().map(CajaDAO::conDetalles).toList());
     }
 
+    @Override
+    public List<CierreCaja> cierres(int idPuntoVenta, LocalDate desde, LocalDate hasta) {
+        throw new UnsupportedOperationException("Pendiente: cierres de la semana");
+    }
+
     /** Carga las líneas del cierre mientras el EntityManager sigue abierto. */
     private static CierreCaja conDetalles(CierreCaja cierre) {
         cierre.getDetalles().size();

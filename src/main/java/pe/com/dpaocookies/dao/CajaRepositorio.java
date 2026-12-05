@@ -43,4 +43,7 @@ public interface CajaRepositorio {
 
     /** Últimos cierres, del más reciente al más antiguo. */
     List<CierreCaja> cierres(int limite);
+
+    /** Cierres de un punto de venta entre dos fechas (ambas incluidas), del más antiguo al más reciente. */
+    List<CierreCaja> cierres(int idPuntoVenta, LocalDate desde, LocalDate hasta);
 }

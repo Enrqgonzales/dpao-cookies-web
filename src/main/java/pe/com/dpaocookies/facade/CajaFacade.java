@@ -20,6 +20,7 @@ import pe.com.dpaocookies.dao.CajaRepositorio;
 import pe.com.dpaocookies.dto.CajaDiaDTO;
 import pe.com.dpaocookies.dto.CierreDTO;
 import pe.com.dpaocookies.dto.MedioCajaDTO;
+import pe.com.dpaocookies.dto.ResumenSemanaDTO;
 import pe.com.dpaocookies.dto.SolicitudCierreDTO;
 import pe.com.dpaocookies.dto.SolicitudVentaDTO;
 import pe.com.dpaocookies.dto.VendedoraDTO;
@@ -95,6 +96,11 @@ public class CajaFacade {
 
     public List<CierreDTO> cierres(int limite) {
         return ejecutar("listar cierres", () -> repositorio.cierres(limite).stream().map(CajaFacade::cierre).toList());
+    }
+
+    /** Resumen de la semana (lunes a domingo) que contiene la fecha: lo esperado y lo contado por medio de pago. */
+    public ResumenSemanaDTO resumenSemana(String local, LocalDate fecha) {
+        throw new UnsupportedOperationException("Pendiente: resumen semanal");
     }
 
     // ---------------------------------------------------------------- Operaciones
