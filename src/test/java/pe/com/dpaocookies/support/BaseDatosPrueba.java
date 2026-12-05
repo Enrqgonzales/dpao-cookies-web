@@ -35,6 +35,7 @@ public final class BaseDatosPrueba {
         System.setProperty("DPAO_DB_URL", url.replace("/dpao_test?", "/" + nuevo + "?"));
         ejecutarScript("sql/schema.sql");
         ejecutarScript("sql/seed.sql");
+        ejecutarScript("sql/caja.sql");
         try (Connection c = ConexionBD.getConnection()) {
             System.out.println("Motor real: " + c.getMetaData().getDatabaseProductName() + " "
                     + c.getMetaData().getDatabaseProductVersion() + "; esquema aislado: " + nuevo);
