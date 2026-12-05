@@ -29,7 +29,7 @@ public final class JPAUtil {
         try {
             if (fabrica == null) {
                 Map<String, String> propiedades = new HashMap<>();
-                propiedades.put("javax.persistence.jdbc.url", ConexionBD.configuracion("DPAO_DB_URL"));
+                propiedades.put("javax.persistence.jdbc.url", ConexionBD.url());
                 propiedades.put("javax.persistence.jdbc.user", ConexionBD.configuracion("DPAO_DB_USER"));
                 propiedades.put("javax.persistence.jdbc.password", ConexionBD.configuracion("DPAO_DB_PASSWORD"));
                 fabrica = Persistence.createEntityManagerFactory("dpaoPU", propiedades);
