@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import pe.com.dpaocookies.bean.Dobles.FachadaFalsa;
 import pe.com.dpaocookies.bean.Dobles.VistaFalsa;
 import pe.com.dpaocookies.dto.MedioCajaDTO;
+import pe.com.dpaocookies.dto.ResumenSemanaDTO;
 import pe.com.dpaocookies.dto.SolicitudVentaDTO;
 import pe.com.dpaocookies.facade.CajaFacade;
 import pe.com.dpaocookies.support.CajaEnMemoria;
@@ -168,5 +169,19 @@ class CajaBeanTest {
         SesionBean sesion = new SesionBean();
         sesion.abrir("dueno", "Plaza Mayor");
         return sesion;
+    }
+
+    @Test
+    void elResumenDeLaSemanaEsDelLocalDeLaSesion() {
+        vender(1, 2, "EFECTIVO");
+        declarar("14.00", "0", "0", "0");
+        bean.preparar();
+        bean.cerrar();
+        ResumenSemanaDTO semana = bean.getSemana();
+        assertEquals("Plaza Mayor", semana.getLocal());
+        assertEquals(LocalDate.of(2026, 11, 30), semana.getDesde());
+        assertEquals(1, semana.getCierres());
+        assertEquals(new BigDecimal("14.00"), semana.getMedios().get(0).getDeclarado());
+        assertEquals("30 nov. al 6 dic.", bean.getSemanaTexto());
     }
 }

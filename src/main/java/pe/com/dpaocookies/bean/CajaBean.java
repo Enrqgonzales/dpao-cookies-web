@@ -12,6 +12,7 @@ import javax.faces.bean.ManagedProperty;
 import javax.faces.bean.ViewScoped;
 import pe.com.dpaocookies.dto.CajaDiaDTO;
 import pe.com.dpaocookies.dto.CierreDTO;
+import pe.com.dpaocookies.dto.ResumenSemanaDTO;
 import pe.com.dpaocookies.dto.MedioCajaDTO;
 import pe.com.dpaocookies.dto.ProductoDTO;
 import pe.com.dpaocookies.dto.SolicitudCierreDTO;
@@ -175,6 +176,15 @@ public class CajaBean extends BeanBase {
             }
         }
         return sabores;
+    }
+
+    /** Resumen de la semana del local, para el dueño. */
+    public ResumenSemanaDTO getSemana() {
+        return null;
+    }
+
+    public String getSemanaTexto() {
+        return null;
     }
 
     public List<CierreDTO> getCierres() {
