@@ -51,7 +51,7 @@ Navegador ─► SeguridadFilter ─► FacesServlet (*.xhtml) ─► Managed Be
 
 **Catálogo real.** `sql/catalogo-dpao.sql` carga los 16 sabores del dueño (Clásico, Edición y Premium) y la tabla `pack_precio` con los packs de delivery de 2, 4 y 6 galletas; se puede ejecutar más de una vez. `sql/demo-insumos-dpao.sql` agrega nueve insumos de cocina de ejemplo. Ninguno borra `schema.sql` ni `seed.sql`.
 
-**Pendiente.** La pantalla de cierre de caja de los lienzos no está implementada: el modelo actual no guarda el medio de pago de cada venta ni los cierres. Tampoco hay «Deshacer», porque el Kardex no anula movimientos.
+**Caja.** `sql/caja.sql` crea los puntos de venta, las vendedoras de demostración, las ventas con su medio de pago (Efectivo, Yape, Plin, Transferencia) y los cierres del día; se ejecuta después de `schema.sql` y se puede repetir. La pantalla **Caja** registra cada venta por Ajax contra `/api/caja` (descuenta el stock en el Kardex en la misma transacción) y cierra la caja comparando lo esperado con lo contado por medio de pago; toda diferencia exige motivo y detalle. No hay «Deshacer», porque el Kardex no anula movimientos.
 
 ## Acceso para revisión del docente
 
@@ -92,6 +92,8 @@ SOURCE C:/ruta/dpao-cookies-web/sql/schema.sql;
 SOURCE C:/ruta/dpao-cookies-web/sql/seed.sql;
 -- Catálogo real de D'PAO (16 sabores y packs de delivery), opcional:
 SOURCE C:/ruta/dpao-cookies-web/sql/catalogo-dpao.sql;
+-- Módulo de caja (puntos de venta, vendedoras, ventas y cierres):
+SOURCE C:/ruta/dpao-cookies-web/sql/caja.sql;
 ```
 
 `schema.sql` crea tablas, claves, CHECK, índices y FK sin DROP. `seed.sql` contiene datos ficticios y se aplica una sola vez sobre tablas nuevas. Para una instalación real, omitir los datos de demostración y cargar categorías autorizadas. Crear una cuenta de aplicación con permisos SELECT, INSERT y UPDATE sobre esta base; no necesita DROP, CREATE ni DELETE. La migración de datos de un esquema anterior requiere un plan separado y respaldo.
@@ -128,7 +130,7 @@ Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue
 Invoke-WebRequest http://localhost:8080/dpao-cookies-web/app/acceso.xhtml
 ```
 
-Para la demostración JSF con el catálogo real, crear una base nueva y cargar, en este orden, `sql/schema.sql`, `sql/catalogo-dpao.sql` y `sql/demo-insumos-dpao.sql`. Los sabores empiezan con cero en vitrina: las entradas, ventas y mermas se registran desde **Kardex → Nuevo movimiento** (o desde el tablero, **Registrar movimiento**). En Windows PowerShell una variable de entorno no puede quedar vacía; si la cuenta MySQL de pruebas no tiene clave, se pasa como propiedad JVM: `$env:CATALINA_OPTS='-DDPAO_DB_PASSWORD='`.
+Para la demostración JSF con el catálogo real, crear una base nueva y cargar, en este orden, `sql/schema.sql`, `sql/catalogo-dpao.sql`, `sql/demo-insumos-dpao.sql` y `sql/caja.sql`. Los sabores empiezan con cero en vitrina: las entradas, ventas y mermas se registran desde **Kardex → Nuevo movimiento** (o desde el tablero, **Registrar movimiento**). En Windows PowerShell una variable de entorno no puede quedar vacía; si la cuenta MySQL de pruebas no tiene clave, se pasa como propiedad JVM: `$env:CATALINA_OPTS='-DDPAO_DB_PASSWORD='`.
 
 Abrir `http://localhost:8080/dpao-cookies-web/` (interfaz JSF) o `http://localhost:8080/dpao-cookies-web/acceso` (vistas JSP). El filtro establece UTF-8 antes de leer parámetros. JSP y fragmentos usan UTF-8; las tablas usan utf8mb4. Las vistas están bajo `WEB-INF/views`. Las operaciones POST usan token CSRF, sesión y redirección GET; los mensajes se consumen una vez. Los detalles SQL se registran en el servidor, no en la página.
 
@@ -136,7 +138,7 @@ Abrir `http://localhost:8080/dpao-cookies-web/` (interfaz JSF) o `http://localho
 
 El `Dockerfile` compila con Maven (corre las pruebas) y sirve el `.war` en Tomcat 9 con Java 17, en la raíz del sitio. Railway lo detecta solo; el puerto se toma de la variable `PORT`.
 
-1. Crear en Railway un servicio MySQL y cargar `sql/schema.sql`, `sql/catalogo-dpao.sql` y `sql/demo-insumos-dpao.sql`.
+1. Crear en Railway un servicio MySQL y cargar `sql/schema.sql`, `sql/catalogo-dpao.sql`, `sql/demo-insumos-dpao.sql` y `sql/caja.sql`.
 2. Crear el servicio de la app desde este repositorio y definir sus variables: `DPAO_DB_URL` (`jdbc:mysql://<host>:<puerto>/<base>?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=America/Lima`), `DPAO_DB_USER`, `DPAO_DB_PASSWORD`, `DPAO_APP_USER` y `DPAO_APP_PASSWORD`.
 3. Generar el dominio público y abrir `/app/acceso.xhtml`.
 
