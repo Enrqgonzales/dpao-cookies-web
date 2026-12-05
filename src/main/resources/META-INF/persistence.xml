@@ -7,6 +7,11 @@
     <persistence-unit name="dpaoPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
         <class>pe.com.dpaocookies.model.Categoria</class>
+        <!-- Módulo de caja: ventas por vendedora y cierre diario por medio de pago. -->
+        <class>pe.com.dpaocookies.model.PuntoVenta</class>
+        <class>pe.com.dpaocookies.model.Vendedora</class>
+        <class>pe.com.dpaocookies.model.Venta</class>
+        <class>pe.com.dpaocookies.model.CierreCaja</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
@@ -14,6 +19,10 @@
             <property name="eclipselink.ddl-generation" value="none"/>
             <property name="eclipselink.weaving" value="false"/>
             <property name="eclipselink.logging.level" value="WARNING"/>
+            <!-- Dentro de una transacción, las lecturas (y el SELECT ... FOR UPDATE) usan la misma conexión. -->
+            <property name="eclipselink.transaction.join-existing" value="true"/>
+            <!-- Sin caché compartida: cada consulta lee la base (hora de registro y ventas de otra pestaña al día). -->
+            <property name="eclipselink.cache.shared.default" value="false"/>
         </properties>
     </persistence-unit>
 </persistence>

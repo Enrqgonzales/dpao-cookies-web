@@ -36,4 +36,12 @@ public final class Validacion {
         return valor;
     }
 
+
+    /** Un identificador válido es mayor que cero; si no, se avisa con el mensaje del campo. */
+    public static int identificador(int valor, String mensaje) {
+        if (valor <= 0) {
+            throw new NegocioException(mensaje);
+        }
+        return valor;
+    }
 }
