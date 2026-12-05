@@ -4,7 +4,9 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import java.math.BigDecimal;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -102,13 +104,16 @@ public class CajaFacade {
     public ResumenSemanaDTO resumenSemana(String local, LocalDate fecha) {
         PuntoVenta punto = punto(local);
         LocalDate dia = fecha == null ? hoy() : fecha;
-        LocalDate desde = dia.minusDays(dia.getDayOfWeek().getValue() - 1L);
+        LocalDate desde = inicioDeSemana(dia);
         LocalDate hasta = desde.plusDays(6);
         return ejecutar("resumir la semana", () -> {
             List<CierreCaja> cierres = repositorio.cierres(punto.getId(), desde, hasta);
             Map<MedioPago, Integer> ventas = new EnumMap<>(MedioPago.class);
             Map<MedioPago, BigDecimal> esperado = new EnumMap<>(MedioPago.class);
             Map<MedioPago, BigDecimal> contado = new EnumMap<>(MedioPago.class);
+            for (MedioPago medio : MedioPago.values()) {
+                contado.put(medio, cero());
+            }
             int conDiferencia = 0;
             for (CierreCaja cierre : cierres) {
                 if (cierre.getDiferencia().signum() != 0) {
@@ -120,12 +125,8 @@ public class CajaFacade {
                     contado.merge(d.getMedioPago(), d.getDeclarado(), BigDecimal::add);
                 }
             }
-            List<MedioCajaDTO> medios = new ArrayList<>();
-            for (MedioPago medio : MedioPago.values()) {
-                medios.add(new MedioCajaDTO(medio.name(), medio.getEtiqueta(), ventas.getOrDefault(medio, 0),
-                        esperado.getOrDefault(medio, cero()).setScale(2), contado.getOrDefault(medio, cero()).setScale(2)));
-            }
-            return new ResumenSemanaDTO(punto.getNombre(), desde, hasta, cierres.size(), conDiferencia, medios);
+            return new ResumenSemanaDTO(punto.getNombre(), desde, hasta, cierres.size(), conDiferencia,
+                    porMedio(ventas, esperado, contado));
         });
     }
 
@@ -228,10 +229,25 @@ public class CajaFacade {
             cantidad.merge(venta.getMedioPago(), 1, Integer::sum);
             esperado.merge(venta.getMedioPago(), venta.getImporte(), BigDecimal::add);
         }
+        return porMedio(cantidad, esperado, declarado);
+    }
+
+    /** Lunes de la semana que contiene la fecha (la semana de caja va de lunes a domingo). */
+    static LocalDate inicioDeSemana(LocalDate fecha) {
+        return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+    }
+
+    /**
+     * Una fila por cada medio de pago, en el orden de la lista y aunque no tenga ventas. Lo esperado
+     * vale 0.00 si falta; lo contado queda tal cual (puede ser {@code null} mientras no se declare).
+     */
+    private static List<MedioCajaDTO> porMedio(Map<MedioPago, Integer> ventas, Map<MedioPago, BigDecimal> esperado,
+            Map<MedioPago, BigDecimal> contado) {
         List<MedioCajaDTO> medios = new ArrayList<>();
         for (MedioPago medio : MedioPago.values()) {
-            medios.add(new MedioCajaDTO(medio.name(), medio.getEtiqueta(), cantidad.getOrDefault(medio, 0),
-                    esperado.getOrDefault(medio, cero()).setScale(2), declarado.get(medio)));
+            BigDecimal declarado = contado.get(medio);
+            medios.add(new MedioCajaDTO(medio.name(), medio.getEtiqueta(), ventas.getOrDefault(medio, 0),
+                    esperado.getOrDefault(medio, cero()).setScale(2), declarado == null ? null : declarado.setScale(2)));
         }
         return medios;
     }
