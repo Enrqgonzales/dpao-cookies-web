@@ -197,6 +197,23 @@
                     <p class="t-2">Carga sql/caja.sql en la base de datos.</p></div>
             </h:panelGroup>
 
+            <!-- Resumen de la semana para el dueño (lunes a domingo, todos los cierres del local) -->
+            <h:panelGroup layout="block" styleClass="superficie" rendered="#{caja.semana.cierres gt 0}">
+                <div class="superficie-encabezado">
+                    <h2>Resumen de la semana</h2>
+                    <span class="t-2">#{caja.semanaTexto} · #{caja.semana.cierres} #{caja.semana.cierres eq 1 ? 'cierre' : 'cierres'}, #{caja.semana.cierresConDiferencia} con diferencia</span>
+                </div>
+                <h:dataTable value="#{caja.semana.medios}" var="m" styleClass="tabla tabla-movil tabla-cierres" columnClasses=",num,num,num">
+                    <h:column><f:facet name="header">Medio</f:facet>#{m.etiqueta}<span class="sub">#{m.ventas} #{m.ventas eq 1 ? 'venta' : 'ventas'}</span></h:column>
+                    <h:column><f:facet name="header">Esperado</f:facet>#{formato.monto(m.esperado)}</h:column>
+                    <h:column><f:facet name="header">Contado</f:facet>#{formato.monto(m.declarado)}</h:column>
+                    <h:column><f:facet name="header">Diferencia</f:facet>
+                        <h:outputText styleClass="#{m.estado eq 'cuadra' ? 'estado-ok' : 'estado-alerta'}"
+                                      value="#{m.estado eq 'cuadra' ? 'Cuadra' : (m.estado eq 'falta' ? 'Falta ' : 'Sobra ').concat(formato.monto(m.diferencia.abs()))}"/>
+                    </h:column>
+                </h:dataTable>
+            </h:panelGroup>
+
             <!-- Historial de cierres (h:dataTable con datos de JPA) -->
             <h:panelGroup layout="block" styleClass="superficie" rendered="#{not empty caja.cierres}">
                 <div class="superficie-encabezado">

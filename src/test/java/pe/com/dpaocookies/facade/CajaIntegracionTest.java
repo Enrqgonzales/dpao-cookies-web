@@ -22,6 +22,7 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import pe.com.dpaocookies.dao.CajaDAO;
 import pe.com.dpaocookies.dto.CajaDiaDTO;
 import pe.com.dpaocookies.dto.CierreDTO;
+import pe.com.dpaocookies.dto.ResumenSemanaDTO;
 import pe.com.dpaocookies.dto.SolicitudCierreDTO;
 import pe.com.dpaocookies.dto.SolicitudVentaDTO;
 import pe.com.dpaocookies.dto.VentaDTO;
@@ -118,6 +119,22 @@ class CajaIntegracionTest {
         assertEquals("PLIN", caja.getVentas().get(0).getMedioPago());
         assertEquals(new BigDecimal("9.00"), caja.getMedios().get(2).getEsperado());
         assertEquals(0, caja.getMedios().get(1).getEsperado().signum());
+    }
+
+    @Test
+    void elResumenSemanalSumaElCierreNuevoConsultandoMySql() throws Exception {
+        ResumenSemanaDTO antes = facade.resumenSemana(PLAZA, DIA);
+        int vendedora = nuevaVendedora();
+        int sabor = nuevoSabor("CAJA-SEMANA", "6.00", "10");
+        facade.registrarVenta(PLAZA, new SolicitudVentaDTO(vendedora, sabor, 3, "EFECTIVO"));
+        facade.cerrarCaja(PLAZA, new SolicitudCierreDTO(vendedora, DIA, declarado("18.00", "0"), null, null));
+
+        ResumenSemanaDTO despues = facade.resumenSemana(PLAZA, DIA);
+
+        assertEquals(LocalDate.of(2026, 11, 30), despues.getDesde());
+        assertEquals(antes.getCierres() + 1, despues.getCierres());
+        assertEquals(antes.getMedios().get(0).getDeclarado().add(new BigDecimal("18.00")),
+                despues.getMedios().get(0).getDeclarado());
     }
 
     @Test

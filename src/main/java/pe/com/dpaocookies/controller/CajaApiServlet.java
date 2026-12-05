@@ -31,6 +31,7 @@ import pe.com.dpaocookies.facade.CajaFacade;
  *   <li>{@code GET  /api/caja?vendedora=1}: ventas y cuadre del día de la vendedora.</li>
  *   <li>{@code GET  /api/caja/vendedoras}: vendedoras del local de la sesión.</li>
  *   <li>{@code GET  /api/caja/cierres}: últimos cierres.</li>
+ *   <li>{@code GET  /api/caja/semana?fecha=2026-12-02}: resumen de la semana (lunes a domingo) del local.</li>
  *   <li>{@code POST /api/caja/ventas}: registra una venta y descuenta el stock en el Kardex (201).</li>
  *   <li>{@code PUT  /api/caja/ventas/{id}}: corrige el medio de pago de una venta.</li>
  * </ul>
@@ -73,6 +74,8 @@ public class CajaApiServlet extends HttpServlet {
                         fecha(request.getParameter("fecha"))));
             } else if ("/vendedoras".equals(ruta)) {
                 responder(response, 200, caja().vendedoras(local(request)));
+            } else if ("/semana".equals(ruta)) {
+                responder(response, 200, caja().resumenSemana(local(request), fecha(request.getParameter("fecha"))));
             } else if ("/cierres".equals(ruta)) {
                 int limite = entero(request.getParameter("limite"));
                 responder(response, 200, caja().cierres(limite <= 0 || limite > 100 ? 30 : limite));

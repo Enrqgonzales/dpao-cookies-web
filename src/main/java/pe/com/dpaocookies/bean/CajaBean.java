@@ -39,6 +39,7 @@ public class CajaBean extends BeanBase {
     static final int ULTIMOS_CIERRES = 10;
     private static final DateTimeFormatter FECHA_LARGA =
             DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-PE"));
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-PE"));
 
     @ManagedProperty("#{sesion}")
     private SesionBean sesion;
@@ -49,6 +50,7 @@ public class CajaBean extends BeanBase {
     private CajaDiaDTO caja;
     private List<ProductoDTO> sabores;
     private List<CierreDTO> cierres;
+    private ResumenSemanaDTO semana;
     private final Map<String, BigDecimal> declarado = new HashMap<>();
     private String motivo;
     private String detalle;
@@ -180,11 +182,20 @@ public class CajaBean extends BeanBase {
 
     /** Resumen de la semana del local, para el dueño. */
     public ResumenSemanaDTO getSemana() {
-        return null;
+        if (semana == null) {
+            try {
+                semana = cajaFacade().resumenSemana(local(), null);
+            } catch (AplicacionException exception) {
+                return null;
+            }
+        }
+        return semana;
     }
 
+    /** Por ejemplo, «30 nov. al 6 dic.». */
     public String getSemanaTexto() {
-        return null;
+        ResumenSemanaDTO resumen = getSemana();
+        return resumen == null ? "" : DIA_MES.format(resumen.getDesde()) + " al " + DIA_MES.format(resumen.getHasta());
     }
 
     public List<CierreDTO> getCierres() {
